@@ -3187,6 +3187,159 @@ export interface AppNotificationList {
   unread_count: number
 }
 
+// Investments tab (fork) ─────────────────────────────────────────────────────
+export type InvestmentCurrency = 'BRL' | 'USD'
+export type InvestmentIndexCode = 'CDI' | 'SELIC' | 'IPCA' | 'IBOV' | 'IFIX' | 'SPX' | 'USD'
+export type InvestmentAssetClass =
+  | 'stocks_br' | 'fiis' | 'etfs' | 'bdrs' | 'stocks_us' | 'treasury'
+  | 'fixed_income' | 'funds' | 'crypto' | 'other'
+export type IncomeKind = 'dividend' | 'jcp' | 'income' | 'amortization'
+
+// Decimals arrive as strings from the API
+type Num = number | string
+
+export interface InvestmentsSummary {
+  currency: InvestmentCurrency
+  available_currencies: InvestmentCurrency[]
+  as_of: string | null
+  first_date: string | null
+  market_value: Num
+  invested: Num
+  gain: Num
+  gain_pct: number | null
+  period_start: string | null
+  period_return: number | null
+  period_gain: Num | null
+  income_12m: Num
+  income_period: Num
+  market_history_enabled: boolean
+  fx_ptax_enabled: boolean
+  missing_history: string[]
+}
+
+export interface InvestmentsEvolution {
+  currency: InvestmentCurrency
+  granularity: 'month' | 'day'
+  points: { date: string; invested: Num; market_value: Num; gain: Num }[]
+}
+
+export interface InvestmentsReturns {
+  currency: InvestmentCurrency
+  start: string | null
+  end: string | null
+  points: { date: string; portfolio: number | null; indices: Partial<Record<InvestmentIndexCode, number | null>> }[]
+  totals: Record<string, number | null>
+  available_indices: InvestmentIndexCode[]
+}
+
+export interface InvestmentsMonthlyYear {
+  year: number
+  months: (number | null)[]
+  year_return: number | null
+  accumulated: number | null
+  cdi_months: (number | null)[]
+  cdi_year: number | null
+}
+
+export interface InvestmentsAllocationSlice {
+  key: string
+  label: string
+  asset_class: InvestmentAssetClass
+  value: Num
+  weight: number
+}
+
+export interface InvestmentsAllocation {
+  currency: InvestmentCurrency
+  total: Num
+  by_class: InvestmentsAllocationSlice[]
+  by_asset: InvestmentsAllocationSlice[]
+}
+
+export interface InvestmentHolding {
+  asset_id: string
+  name: string
+  ticker: string | null
+  symbol: string | null
+  logo_url: string | null
+  asset_class: InvestmentAssetClass
+  currency: string
+  quantity: Num | null
+  average_price: Num | null
+  current_price: Num | null
+  value_native: Num
+  value: Num
+  invested: Num | null
+  gain: Num | null
+  gain_pct: number | null
+  day_change_pct: number | null
+  weight: number
+  weight_in_class: number
+  income_12m: Num
+  synced: boolean
+}
+
+export interface InvestmentsHoldings {
+  currency: InvestmentCurrency
+  total: Num
+  classes: {
+    asset_class: InvestmentAssetClass
+    value: Num
+    invested: Num | null
+    gain: Num | null
+    weight: number
+    holdings: InvestmentHolding[]
+  }[]
+}
+
+export interface InvestmentsIncome {
+  currency: InvestmentCurrency
+  months: { month: string; received: Num; upcoming: Num; by_kind: Partial<Record<IncomeKind, Num>> }[]
+  by_asset: {
+    asset_id: string
+    name: string
+    ticker: string | null
+    asset_class: InvestmentAssetClass
+    total: Num
+    last_12m: Num
+    yield_on_cost: number | null
+  }[]
+  total_period: Num
+  total_12m: Num
+  upcoming_total: Num
+}
+
+export interface AssetIncome {
+  id: string
+  asset_id: string
+  asset_name: string | null
+  ticker: string | null
+  asset_class: InvestmentAssetClass | null
+  kind: IncomeKind
+  quantity: Num | null
+  amount_per_unit: Num | null
+  gross_amount: Num
+  tax_withheld: Num
+  amount: Num
+  currency: string
+  ex_date: string | null
+  pay_date: string
+  source: 'manual' | 'market'
+  notes: string | null
+}
+
+export interface AssetIncomeInput {
+  asset_id: string
+  kind: IncomeKind
+  pay_date: string
+  ex_date?: string | null
+  quantity?: number | null
+  amount_per_unit?: number | null
+  gross_amount?: number | null
+  tax_withheld?: number | null
+  notes?: string | null
+}
+
 export interface Commitment {
   recurring_id: string | null
   transaction_id: string | null

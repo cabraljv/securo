@@ -141,7 +141,8 @@
     "documentation": "文档",
     "mySubscription": "我的订阅",
     "collapseSidebar": "收起侧边栏",
-    "expandSidebar": "展开侧边栏"
+    "expandSidebar": "展开侧边栏",
+    "investments": "投资"
   },
   "invoices": {
     "title": "发票",
@@ -5288,5 +5289,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "投资",
+    "tabs": {
+      "summary": "概览",
+      "holdings": "持仓",
+      "income": "分红",
+      "ledger": "流水"
+    },
+    "wallet": "组合",
+    "allWallets": "全部组合",
+    "period": "期间",
+    "periods": {
+      "12m": "12 个月",
+      "ytd": "今年以来",
+      "2y": "2 年",
+      "5y": "5 年",
+      "all": "自开始以来"
+    },
+    "currency": "货币",
+    "usdUnavailable": "尚未保存美元汇率：请开启 FX_PTAX_ENABLED 或配置汇率。",
+    "rebuild": "重新计算",
+    "rebuildHint": "立即识别分红并重新计算历史",
+    "rebuilt": "已重新计算。新分红：{{n}}",
+    "historyOff": "每日价格历史已关闭（MARKET_HISTORY_ENABLED）：走势只使用已保存的价格。",
+    "historyMissing": "{{symbols}} 还没有价格历史；会在下次每日更新时获取。",
+    "asOf": "截至 {{date}}",
+    "incomePeriod": "期间内 {{value}}",
+    "empty": "该期间暂无可显示的内容。",
+    "cards": {
+      "marketValue": "总市值",
+      "invested": "投入金额",
+      "capitalGain": "资本利得",
+      "periodReturn": "期间收益率",
+      "income12m": "分红（12 个月）"
+    },
+    "evolution": {
+      "title": "资产走势",
+      "month": "按月",
+      "day": "按日",
+      "invested": "投入",
+      "gain": "盈利",
+      "loss": "亏损",
+      "value": "市值"
+    },
+    "returns": {
+      "title": "收益率对比指数",
+      "portfolio": "组合",
+      "noData": "该期间没有此指数的数据"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "美元"
+    },
+    "monthly": {
+      "title": "逐月收益率",
+      "year": "年份",
+      "yearTotal": "全年",
+      "accumulated": "累计"
+    },
+    "allocation": {
+      "title": "资产配置",
+      "by_class": "按类别",
+      "by_asset": "按持仓",
+      "others": "其他"
+    },
+    "classes": {
+      "stocks_br": "股票（BR）",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "海外股票",
+      "treasury": "国债",
+      "fixed_income": "固定收益",
+      "funds": "基金",
+      "crypto": "加密货币",
+      "other": "其他"
+    },
+    "holdings": {
+      "empty": "暂无投资。",
+      "count": "{{n}} 个持仓",
+      "asset": "持仓",
+      "quantity": "数量",
+      "averagePrice": "平均成本",
+      "currentPrice": "现价",
+      "change": "当日",
+      "balance": "余额",
+      "result": "盈亏",
+      "weight": "组合占比",
+      "weightInClass": "类别占比",
+      "synced": "从银行同步"
+    },
+    "income": {
+      "total12m": "近 12 个月",
+      "totalPeriod": "期间内",
+      "upcoming": "待收",
+      "monthlyAverage": "月均",
+      "byMonth": "按月",
+      "byAsset": "按持仓",
+      "empty": "暂无分红记录。",
+      "class": "类别",
+      "yieldOnCost": "成本收益率"
+    },
+    "incomeKinds": {
+      "dividend": "股息",
+      "jcp": "JCP",
+      "income": "派息",
+      "amortization": "摊还"
+    },
+    "tradeKinds": {
+      "buy": "买入",
+      "sell": "卖出",
+      "split": "拆股"
+    },
+    "ledger": {
+      "saved": "分红已保存",
+      "editIncome": "编辑分红",
+      "newIncome": "新增分红",
+      "pickAsset": "选择持仓",
+      "kind": "类型",
+      "payDate": "付款日",
+      "exDate": "除息日",
+      "perUnit": "每单位",
+      "gross": "税前金额",
+      "grossFromUnits": "数量 × 每单位",
+      "tax": "预扣税",
+      "notes": "备注",
+      "deleted": "分红已删除",
+      "filter_all": "全部",
+      "filter_trades": "买卖",
+      "filter_incomes": "分红",
+      "tradesOnAssets": "买卖记录在资产页面中",
+      "empty": "暂无记录。",
+      "date": "日期",
+      "unitPrice": "单价",
+      "amount": "金额",
+      "automatic": "自动"
+    }
   }
 }

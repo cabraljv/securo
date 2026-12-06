@@ -141,7 +141,8 @@
     "documentation": "Documentation",
     "mySubscription": "My subscription",
     "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar"
+    "expandSidebar": "Expand sidebar",
+    "investments": "Investments"
   },
   "invoices": {
     "title": "Invoices",
@@ -5288,5 +5289,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Investments",
+    "tabs": {
+      "summary": "Summary",
+      "holdings": "Holdings",
+      "income": "Proventos",
+      "ledger": "Ledger"
+    },
+    "wallet": "Wallet",
+    "allWallets": "All wallets",
+    "period": "Period",
+    "periods": {
+      "12m": "12 months",
+      "ytd": "Year to date",
+      "2y": "2 years",
+      "5y": "5 years",
+      "all": "Since the start"
+    },
+    "currency": "Currency",
+    "usdUnavailable": "No dollar exchange rate stored yet: turn on FX_PTAX_ENABLED or set up exchange rates.",
+    "rebuild": "Recalculate",
+    "rebuildHint": "Detect proventos and recalculate the history now",
+    "rebuilt": "Recalculated. New proventos: {{n}}",
+    "historyOff": "Daily price history is off (MARKET_HISTORY_ENABLED): the history uses only the prices already stored.",
+    "historyMissing": "No price history yet for {{symbols}}; it arrives with the next daily update.",
+    "asOf": "as of {{date}}",
+    "incomePeriod": "{{value}} in the period",
+    "empty": "Nothing to show for this period yet.",
+    "cards": {
+      "marketValue": "Total value",
+      "invested": "Invested",
+      "capitalGain": "Capital gain",
+      "periodReturn": "Return in the period",
+      "income12m": "Proventos (12 months)"
+    },
+    "evolution": {
+      "title": "Wealth evolution",
+      "month": "Monthly",
+      "day": "Daily",
+      "invested": "Invested",
+      "gain": "Gain",
+      "loss": "Loss",
+      "value": "Market value"
+    },
+    "returns": {
+      "title": "Return vs indices",
+      "portfolio": "Portfolio",
+      "noData": "No data for this index in the period"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dollar"
+    },
+    "monthly": {
+      "title": "Month-by-month return",
+      "year": "Year",
+      "yearTotal": "Year",
+      "accumulated": "Total"
+    },
+    "allocation": {
+      "title": "Allocation",
+      "by_class": "By class",
+      "by_asset": "By asset",
+      "others": "Others"
+    },
+    "classes": {
+      "stocks_br": "Stocks (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Stocks abroad",
+      "treasury": "Treasury bonds",
+      "fixed_income": "Fixed income",
+      "funds": "Funds",
+      "crypto": "Crypto",
+      "other": "Other"
+    },
+    "holdings": {
+      "empty": "No investments yet.",
+      "count": "{{n}} assets",
+      "asset": "Asset",
+      "quantity": "Quantity",
+      "averagePrice": "Average price",
+      "currentPrice": "Current price",
+      "change": "Day",
+      "balance": "Balance",
+      "result": "Result",
+      "weight": "% portfolio",
+      "weightInClass": "% class",
+      "synced": "Synced from a bank"
+    },
+    "income": {
+      "total12m": "Last 12 months",
+      "totalPeriod": "In the period",
+      "upcoming": "Upcoming",
+      "monthlyAverage": "Monthly average",
+      "byMonth": "By month",
+      "byAsset": "By asset",
+      "empty": "No proventos recorded yet.",
+      "class": "Class",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dividend",
+      "jcp": "JCP",
+      "income": "Distribution",
+      "amortization": "Amortization"
+    },
+    "tradeKinds": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "split": "Split"
+    },
+    "ledger": {
+      "saved": "Provento saved",
+      "editIncome": "Edit provento",
+      "newIncome": "New provento",
+      "pickAsset": "Choose an asset",
+      "kind": "Type",
+      "payDate": "Payment date",
+      "exDate": "Ex date",
+      "perUnit": "Per unit",
+      "gross": "Gross amount",
+      "grossFromUnits": "Quantity × per unit",
+      "tax": "Tax withheld",
+      "notes": "Notes",
+      "deleted": "Provento removed",
+      "filter_all": "All",
+      "filter_trades": "Trades",
+      "filter_incomes": "Proventos",
+      "tradesOnAssets": "Trades are recorded on Assets",
+      "empty": "Nothing recorded yet.",
+      "date": "Date",
+      "unitPrice": "Unit price",
+      "amount": "Amount",
+      "automatic": "automatic"
+    }
   }
 }

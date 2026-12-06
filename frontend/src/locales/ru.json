@@ -141,7 +141,8 @@
     "documentation": "Документация",
     "mySubscription": "Моя подписка",
     "collapseSidebar": "Свернуть боковую панель",
-    "expandSidebar": "Развернуть боковую панель"
+    "expandSidebar": "Развернуть боковую панель",
+    "investments": "Инвестиции"
   },
   "invoices": {
     "title": "Invoices",
@@ -5375,5 +5376,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Инвестиции",
+    "tabs": {
+      "summary": "Сводка",
+      "holdings": "Активы",
+      "income": "Доходы",
+      "ledger": "Операции"
+    },
+    "wallet": "Портфель",
+    "allWallets": "Все портфели",
+    "period": "Период",
+    "periods": {
+      "12m": "12 месяцев",
+      "ytd": "С начала года",
+      "2y": "2 года",
+      "5y": "5 лет",
+      "all": "С начала"
+    },
+    "currency": "Валюта",
+    "usdUnavailable": "Курс доллара ещё не сохранён: включите FX_PTAX_ENABLED или настройте курсы валют.",
+    "rebuild": "Пересчитать",
+    "rebuildHint": "Найти доходы и пересчитать историю сейчас",
+    "rebuilt": "Пересчитано. Новых доходов: {{n}}",
+    "historyOff": "Ежедневная история цен выключена (MARKET_HISTORY_ENABLED): динамика строится только по сохранённым ценам.",
+    "historyMissing": "Для {{symbols}} ещё нет истории цен; она появится после следующего ежедневного обновления.",
+    "asOf": "на {{date}}",
+    "incomePeriod": "{{value}} за период",
+    "empty": "За этот период пока нечего показать.",
+    "cards": {
+      "marketValue": "Капитал",
+      "invested": "Вложено",
+      "capitalGain": "Прирост капитала",
+      "periodReturn": "Доходность за период",
+      "income12m": "Доходы (12 месяцев)"
+    },
+    "evolution": {
+      "title": "Динамика капитала",
+      "month": "По месяцам",
+      "day": "По дням",
+      "invested": "Вложено",
+      "gain": "Прибыль",
+      "loss": "Убыток",
+      "value": "Рыночная стоимость"
+    },
+    "returns": {
+      "title": "Доходность vs индексы",
+      "portfolio": "Портфель",
+      "noData": "Нет данных по этому индексу за период"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Доллар"
+    },
+    "monthly": {
+      "title": "Доходность по месяцам",
+      "year": "Год",
+      "yearTotal": "Год",
+      "accumulated": "Накопленная"
+    },
+    "allocation": {
+      "title": "Распределение",
+      "by_class": "По классам",
+      "by_asset": "По активам",
+      "others": "Прочее"
+    },
+    "classes": {
+      "stocks_br": "Акции (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Зарубежные акции",
+      "treasury": "Гособлигации",
+      "fixed_income": "Фиксированный доход",
+      "funds": "Фонды",
+      "crypto": "Крипто",
+      "other": "Прочее"
+    },
+    "holdings": {
+      "empty": "Инвестиций пока нет.",
+      "count": "Активов: {{n}}",
+      "asset": "Актив",
+      "quantity": "Количество",
+      "averagePrice": "Средняя цена",
+      "currentPrice": "Текущая цена",
+      "change": "День",
+      "balance": "Сумма",
+      "result": "Результат",
+      "weight": "% портфеля",
+      "weightInClass": "% класса",
+      "synced": "Синхронизировано из банка"
+    },
+    "income": {
+      "total12m": "Последние 12 месяцев",
+      "totalPeriod": "За период",
+      "upcoming": "Ожидается",
+      "monthlyAverage": "В среднем в месяц",
+      "byMonth": "По месяцам",
+      "byAsset": "По активам",
+      "empty": "Доходов пока нет.",
+      "class": "Класс",
+      "yieldOnCost": "Доходность на вложения"
+    },
+    "incomeKinds": {
+      "dividend": "Дивиденд",
+      "jcp": "JCP",
+      "income": "Выплата",
+      "amortization": "Амортизация"
+    },
+    "tradeKinds": {
+      "buy": "Покупка",
+      "sell": "Продажа",
+      "split": "Сплит"
+    },
+    "ledger": {
+      "saved": "Доход сохранён",
+      "editIncome": "Изменить доход",
+      "newIncome": "Новый доход",
+      "pickAsset": "Выберите актив",
+      "kind": "Тип",
+      "payDate": "Дата выплаты",
+      "exDate": "Экс-дата",
+      "perUnit": "На единицу",
+      "gross": "Сумма до налога",
+      "grossFromUnits": "Количество × на единицу",
+      "tax": "Удержанный налог",
+      "notes": "Заметки",
+      "deleted": "Доход удалён",
+      "filter_all": "Все",
+      "filter_trades": "Покупки и продажи",
+      "filter_incomes": "Доходы",
+      "tradesOnAssets": "Покупки и продажи вносятся в разделе Активы",
+      "empty": "Пока ничего не записано.",
+      "date": "Дата",
+      "unitPrice": "Цена за единицу",
+      "amount": "Сумма",
+      "automatic": "автоматически"
+    }
   }
 }

@@ -141,7 +141,8 @@
     "documentation": "Τεκμηρίωση",
     "mySubscription": "Η συνδρομή μου",
     "collapseSidebar": "Σύμπτυξη πλευρικής γραμμής",
-    "expandSidebar": "Ανάπτυξη πλευρικής γραμμής"
+    "expandSidebar": "Ανάπτυξη πλευρικής γραμμής",
+    "investments": "Επενδύσεις"
   },
   "invoices": {
     "title": "Τιμολόγια",
@@ -5288,5 +5289,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Επενδύσεις",
+    "tabs": {
+      "summary": "Σύνοψη",
+      "holdings": "Θέσεις",
+      "income": "Εισοδήματα",
+      "ledger": "Κινήσεις"
+    },
+    "wallet": "Χαρτοφυλάκιο",
+    "allWallets": "Όλα τα χαρτοφυλάκια",
+    "period": "Περίοδος",
+    "periods": {
+      "12m": "12 μήνες",
+      "ytd": "Από την αρχή του έτους",
+      "2y": "2 έτη",
+      "5y": "5 έτη",
+      "all": "Από την αρχή"
+    },
+    "currency": "Νόμισμα",
+    "usdUnavailable": "Δεν υπάρχει ακόμη ισοτιμία δολαρίου: ενεργοποιήστε το FX_PTAX_ENABLED ή ρυθμίστε τις ισοτιμίες.",
+    "rebuild": "Επανυπολογισμός",
+    "rebuildHint": "Εντοπισμός εισοδημάτων και επανυπολογισμός ιστορικού τώρα",
+    "rebuilt": "Υπολογίστηκε ξανά. Νέα εισοδήματα: {{n}}",
+    "historyOff": "Το ημερήσιο ιστορικό τιμών είναι ανενεργό (MARKET_HISTORY_ENABLED): η εξέλιξη χρησιμοποιεί μόνο αποθηκευμένες τιμές.",
+    "historyMissing": "Δεν υπάρχει ακόμη ιστορικό τιμών για {{symbols}}· θα έρθει με την επόμενη ημερήσια ενημέρωση.",
+    "asOf": "στις {{date}}",
+    "incomePeriod": "{{value}} στην περίοδο",
+    "empty": "Τίποτα για εμφάνιση σε αυτή την περίοδο ακόμη.",
+    "cards": {
+      "marketValue": "Περιουσία",
+      "invested": "Επενδυμένα",
+      "capitalGain": "Κεφαλαιακό κέρδος",
+      "periodReturn": "Απόδοση περιόδου",
+      "income12m": "Εισοδήματα (12 μήνες)"
+    },
+    "evolution": {
+      "title": "Εξέλιξη περιουσίας",
+      "month": "Μηνιαία",
+      "day": "Ημερήσια",
+      "invested": "Επενδυμένα",
+      "gain": "Κέρδος",
+      "loss": "Ζημία",
+      "value": "Αγοραία αξία"
+    },
+    "returns": {
+      "title": "Απόδοση vs δείκτες",
+      "portfolio": "Χαρτοφυλάκιο",
+      "noData": "Δεν υπάρχουν δεδομένα για τον δείκτη στην περίοδο"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Δολάριο"
+    },
+    "monthly": {
+      "title": "Απόδοση ανά μήνα",
+      "year": "Έτος",
+      "yearTotal": "Έτος",
+      "accumulated": "Σωρευτική"
+    },
+    "allocation": {
+      "title": "Κατανομή",
+      "by_class": "Ανά κατηγορία",
+      "by_asset": "Ανά θέση",
+      "others": "Λοιπά"
+    },
+    "classes": {
+      "stocks_br": "Μετοχές (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Ξένες μετοχές",
+      "treasury": "Κρατικά ομόλογα",
+      "fixed_income": "Σταθερό εισόδημα",
+      "funds": "Αμοιβαία",
+      "crypto": "Κρυπτο",
+      "other": "Λοιπά"
+    },
+    "holdings": {
+      "empty": "Δεν υπάρχουν επενδύσεις ακόμη.",
+      "count": "{{n}} θέσεις",
+      "asset": "Θέση",
+      "quantity": "Ποσότητα",
+      "averagePrice": "Μέση τιμή",
+      "currentPrice": "Τρέχουσα τιμή",
+      "change": "Ημέρα",
+      "balance": "Υπόλοιπο",
+      "result": "Αποτέλεσμα",
+      "weight": "% χαρτοφυλακίου",
+      "weightInClass": "% κατηγορίας",
+      "synced": "Συγχρονίστηκε από την τράπεζα"
+    },
+    "income": {
+      "total12m": "Τελευταίοι 12 μήνες",
+      "totalPeriod": "Στην περίοδο",
+      "upcoming": "Αναμένονται",
+      "monthlyAverage": "Μηνιαίος μέσος όρος",
+      "byMonth": "Ανά μήνα",
+      "byAsset": "Ανά θέση",
+      "empty": "Δεν έχουν καταχωριστεί εισοδήματα.",
+      "class": "Κατηγορία",
+      "yieldOnCost": "Απόδοση επί κόστους"
+    },
+    "incomeKinds": {
+      "dividend": "Μέρισμα",
+      "jcp": "JCP",
+      "income": "Διανομή",
+      "amortization": "Απόσβεση"
+    },
+    "tradeKinds": {
+      "buy": "Αγορά",
+      "sell": "Πώληση",
+      "split": "Διάσπαση"
+    },
+    "ledger": {
+      "saved": "Το εισόδημα αποθηκεύτηκε",
+      "editIncome": "Επεξεργασία εισοδήματος",
+      "newIncome": "Νέο εισόδημα",
+      "pickAsset": "Επιλέξτε θέση",
+      "kind": "Είδος",
+      "payDate": "Ημερομηνία πληρωμής",
+      "exDate": "Ημερομηνία αποκοπής",
+      "perUnit": "Ανά μονάδα",
+      "gross": "Μικτό ποσό",
+      "grossFromUnits": "Ποσότητα × ανά μονάδα",
+      "tax": "Παρακρατηθείς φόρος",
+      "notes": "Σημειώσεις",
+      "deleted": "Το εισόδημα αφαιρέθηκε",
+      "filter_all": "Όλα",
+      "filter_trades": "Αγορές και πωλήσεις",
+      "filter_incomes": "Εισοδήματα",
+      "tradesOnAssets": "Οι αγορές και πωλήσεις καταχωρούνται στα Περιουσιακά",
+      "empty": "Δεν έχει καταχωριστεί τίποτα.",
+      "date": "Ημερομηνία",
+      "unitPrice": "Τιμή μονάδας",
+      "amount": "Ποσό",
+      "automatic": "αυτόματο"
+    }
   }
 }

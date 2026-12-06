@@ -1,0 +1,43 @@
+# Deploy no homelab: publicar uma release (ou rodar à mão) compila esta versão e sobe a
+# stack finance no servidor. Roda no runner self-hosted "securo" (home/runner do repo
+# cabraljv/homelab), que usa o Docker do servidor.
+#
+#   gh release create v0.26.0-h1 --target homelab --generate-notes
+#   gh workflow run deploy.yml -f ref=homelab        # só um branch ou tag, sem release
+#
+# ⚠️ Este repositório é público e esse runner tem poder de root no servidor. Por isso:
+#   - este workflow só dispara em release e à mão (quem tem escrita no repo), NUNCA em
+#     pull_request, e nenhum outro workflow pode usar a label "securo";
+#   - em Settings → Actions, pull requests de fora exigem aprovação manual;
+#   - não aprove execuções de PR de fork que mexam em .github/.
+name: deploy (homelab)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag ou branch deste repositório para publicar"
+        default: homelab
+
+# Um deploy por vez; o novo espera o anterior terminar
+concurrency:
+  group: deploy-homelab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository == 'cabraljv/securo'
+    runs-on: [self-hosted, securo]
+    timeout-minutes: 45
+    steps:
+      # Sem checkout: o compose do homelab compila direto deste repositório (o ref vira
+      # SECURO_REF no finance/.env). O script faz um dump do banco antes de subir.
+      - name: Deploy
+        env:
+          DEPLOY_REF: ${{ github.event.release.tag_name || inputs.ref }}
+        run: '"$DEPLOY_DIR/home/deploy-app.sh" securo "$DEPLOY_REF"'
