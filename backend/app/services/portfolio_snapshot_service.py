@@ -231,6 +231,15 @@ def _valuation_days(
             continue
         qty = (amount / price) if price and price > 0 and amount > 0 else None
         points.append((day, amount, qty))
+    # A sell date (the provider's TOTAL_WITHDRAWAL, or one the person set) closes
+    # the position: valuations from then on are dropped and the value goes to
+    # zero that day, a redemption. Closed on or before its first valuation, it
+    # was never held inside the tracked window.
+    if asset.sell_date is not None:
+        points = [p for p in points if p[0] < asset.sell_date]
+        if not points:
+            return
+        points.append((asset.sell_date, ZERO, None))
     if not points:
         return
     symbol = market_symbol(asset)

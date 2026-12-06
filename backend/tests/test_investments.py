@@ -188,6 +188,34 @@ async def test_fixed_income_drop_is_a_redemption(session, test_user, test_worksp
     assert rows[1].invested == Decimal("500.00")
 
 
+
+async def test_sold_holding_leaves_the_portfolio(session, test_user, test_workspace):
+    """A provider TOTAL_WITHDRAWAL (sell_date) is a redemption; closed on its first
+    valuation, it never counts at all."""
+    today = app_today()
+    d0 = today - timedelta(days=3)
+
+    def cdb(name, sell_date):
+        return Asset(
+            id=uuid.uuid4(), user_id=test_user.id, workspace_id=test_workspace.id, name=name,
+            type="investment", currency="BRL", valuation_method="manual", source="pluggy",
+            sell_date=sell_date, external_metadata={"type": "FIXED_INCOME", "subtype": "CDB"},
+        )
+
+    kept, redeemed, stale = cdb("CDB A", None), cdb("CDB B", d0 + timedelta(days=2)), cdb("CDB C", d0)
+    session.add_all([kept, redeemed, stale])
+    await session.flush()
+    for asset in (kept, redeemed, stale):
+        session.add(AssetValue(asset_id=asset.id, workspace_id=test_workspace.id, amount=Decimal("1000"), date=d0, source="sync"))
+    await session.commit()
+    await portfolio_snapshot_service.rebuild(session, test_workspace.id)
+    rows = await _snapshots(session, test_workspace.id)
+    assert rows[0].market_value == Decimal("2000.00")  # the stale one never counts
+    assert rows[2].market_value == Decimal("1000.00")
+    assert rows[2].net_flow == Decimal("-1000.00")  # a redemption, not a loss
+    assert rows[2].quota == rows[0].quota
+    assert rows[-1].market_value == Decimal("1000.00")
+
 def test_index_factor_series():
     d = date(2026, 1, 5)  # a Monday
     dates = [d + timedelta(days=i) for i in range(3)]
@@ -366,6 +394,10 @@ def test_classes_from_tickers():
     assert asset_class(a(ticker="BOVA11.SA", type="etf")) == "etfs"
     assert asset_class(a(ticker="AAPL", currency="USD")) == "stocks_us"
     assert asset_class(a(ticker="BTC-USD", type="crypto", currency="USD")) == "crypto"
+    assert asset_class(a(ticker="ETH-USD", type="investment", currency="USD")) == "crypto"
+    assert asset_class(a(ticker="SOL-BRL", type="investment")) == "crypto"
+    assert asset_class(a(ticker="VOO", type="investment", currency="USD")) == "stocks_us"
+    assert market_symbol(a(ticker="btc-usd", type="investment", currency="USD")) == "BTC-USD"
     assert asset_class(a(ticker="TD:ABCDEF12:2029-05-15", type="bond")) == "treasury"
     assert asset_class(a(name="Tesouro Selic 2028", type="investment", external_metadata={"subtype": "TREASURY"})) == "treasury"
     assert market_symbol(a(name="VALE3", type="investment", external_metadata={"code": "VALE3", "subtype": "STOCK"})) == "VALE3.SA"

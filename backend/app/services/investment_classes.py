@@ -29,6 +29,8 @@ ASSET_CLASSES = (
 )
 
 _B3_TICKER = re.compile(r"^[A-Z]{4}\d{1,2}[A-Z]?$")
+# Yahoo's crypto pairs: BTC-USD, ETH-BRL, SOL-USD
+_CRYPTO_PAIR = re.compile(r"^[A-Z0-9]{2,10}-(USD|USDT|BRL|EUR)$")
 
 # Pluggy's investment subtypes (external_metadata["subtype"])
 _SUBTYPE_CLASS = {
@@ -114,12 +116,17 @@ def asset_class(asset: Asset) -> str:
             return "fiis"
         return "stocks_br"
     if ticker:
+        if _CRYPTO_PAIR.match(ticker):
+            return "crypto"
         if asset.type == "etf":
             return "etfs" if asset.currency == "BRL" else "stocks_us"
         if asset.type == "fund":
             return "funds"
         if asset.type == "stock":
             return "stocks_br" if asset.currency == "BRL" else "stocks_us"
+        # A ticker priced abroad (AAPL, VOO, O) entered as a plain investment
+        if asset.currency != "BRL":
+            return "stocks_us"
     raw_type = str(meta.get("type") or "").upper().replace("-", "_").replace(" ", "_")
     if raw_type in _TYPE_CLASS:
         return _TYPE_CLASS[raw_type]
