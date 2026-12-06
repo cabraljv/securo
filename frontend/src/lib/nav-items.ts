@@ -1,18 +1,11 @@
 import {
   ArrowLeftRight,
   BarChart3,
-  Building2,
-  Landmark,
   LineChart,
   PiggyBank,
-  Receipt,
   Repeat,
   SlidersHorizontal,
-  Split,
   Tag,
-  Target,
-  Upload,
-  Users,
 } from 'lucide-react'
 // Relative, not aliased: this file is pulled into the test project,
 // which compiles without the `@/*` path mapping (see tsconfig.node.json).
@@ -31,26 +24,19 @@ export type NavItem =
   | { type: 'separator'; labelKey: string }
 
 export const navItems: NavItem[] = [
-  // The dashboard ("Painel") is now reachable by clicking the Securo
-  // logo + name in the sidebar header — no dedicated menu item to keep
-  // the sidebar focused on the main destinations. Transactions sits
-  // inside the ACCOUNTS section since it's account-scoped data.
+  // Fork: the sidebar only lists the pages actually used day to day.
+  // The dashboard ("Painel") is reached via the Securo logo; accounts,
+  // import, goals, payees, groups and patrimônio stay routable (and in
+  // the command palette) but are no longer linked here.
   { type: 'separator', labelKey: 'nav.groupAccounts' },
   { type: 'link', key: 'transactions', path: '/transactions', icon: ArrowLeftRight, module: 'transactions' },
-  { type: 'link', key: 'invoices', path: '/invoices', icon: Receipt, module: 'invoices' },
-  { type: 'link', key: 'accounts', path: '/accounts', icon: Building2, module: 'accounts' },
-  { type: 'link', key: 'import', path: '/import', icon: Upload, module: 'import' },
+  { type: 'link', key: 'recurring', path: '/recurring', icon: Repeat, module: 'recurring' },
   { type: 'separator', labelKey: 'nav.groupAnalysis' },
   { type: 'link', key: 'reports', path: '/reports', icon: BarChart3, module: 'reports' },
   { type: 'link', key: 'investments', path: '/investments', icon: LineChart, module: 'assets' },
-  { type: 'link', key: 'assets', path: '/assets', icon: Landmark, module: 'assets' },
   { type: 'separator', labelKey: 'nav.groupSetup' },
   { type: 'link', key: 'budgets', path: '/budgets', icon: PiggyBank, module: 'budgets' },
-  { type: 'link', key: 'goals', path: '/goals', icon: Target, module: 'goals' },
-  { type: 'link', key: 'recurring', path: '/recurring', icon: Repeat, module: 'recurring' },
   { type: 'link', key: 'categories', path: '/categories', icon: Tag, module: 'categories' },
-  { type: 'link', key: 'payees', path: '/payees', icon: Users, module: 'payees' },
-  { type: 'link', key: 'splitGroups', path: '/groups', icon: Split, module: 'split_groups' },
   { type: 'link', key: 'rules', path: '/rules', icon: SlidersHorizontal, module: 'rules' },
 ]
 

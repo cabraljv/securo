@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { navItems, visibleNavItems, type NavItem } from './nav-items'
 import { MODULE_IDS, type ModuleId } from './modules'
 
-const all = () => true
 const none = () => false
 const allExcept =
   (...off: ModuleId[]) =>
@@ -38,47 +37,28 @@ describe('nav catalog', () => {
     }
   })
 
-  it('has a link for every module in the catalog', () => {
-    const covered = new Set(navItems.filter((i) => i.type === 'link').map((i) => i.module))
-    expect([...covered].sort()).toEqual([...MODULE_IDS].sort())
-  })
-
   it('gives every link a distinct module', () => {
-    // Fork: Investments is a second page of the assets module, on purpose
     const covered = navItems
-      .filter((i) => i.type === 'link' && i.key !== 'investments')
+      .filter((i) => i.type === 'link')
       .map((i) => (i.type === 'link' ? i.module : null))
     expect(new Set(covered).size).toBe(covered.length)
   })
 })
 
 describe('visibleNavItems', () => {
-  it('renders a personal workspace exactly as before modules existed', () => {
+  it('renders the trimmed fork sidebar for a personal workspace', () => {
     const personal = visibleNavItems(navItems, (id) => PERSONAL_MODULES.includes(id))
     expect(linkKeys(personal)).toEqual([
       'transactions',
-      'accounts',
-      'import',
+      'recurring',
       'reports',
       'investments',
-      'assets',
       'budgets',
-      'goals',
-      'recurring',
       'categories',
-      'payees',
-      'splitGroups',
       'rules',
     ])
     // All three section headers survive.
     expect(personal.filter((i) => i.type === 'separator')).toHaveLength(3)
-  })
-
-  it('adds invoices for a workspace that has it', () => {
-    const business = visibleNavItems(navItems, all)
-    expect(linkKeys(business)).toContain('invoices')
-    // And it does not disturb the rest of the order.
-    expect(linkKeys(business).indexOf('invoices')).toBe(1)
   })
 
   it('hides a section header once its last link goes', () => {
@@ -99,7 +79,7 @@ describe('visibleNavItems', () => {
     const result = visibleNavItems(navItems, allExcept('transactions', 'invoices'))
     const labels = result.filter((i) => i.type === 'separator').map((i) => i.labelKey)
     expect(labels).toContain('nav.groupAccounts')
-    expect(linkKeys(result)).toContain('accounts')
+    expect(linkKeys(result)).toContain('recurring')
   })
 
   it('drops every header when no module is on', () => {
