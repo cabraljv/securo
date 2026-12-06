@@ -15,6 +15,7 @@ class CategoryBase(BaseModel):
 
 class CategoryCreate(CategoryBase):
     group_id: Optional[uuid.UUID] = None
+    position: int = 0
     treat_as_transfer: bool = False
     is_ignored: bool = False
 
@@ -27,6 +28,7 @@ class CategoryUpdate(BaseModel):
     treat_as_transfer: Optional[bool] = None
     is_ignored: Optional[bool] = None
     is_hidden: Optional[bool] = None
+    position: Optional[int] = None
 
 
 class CategoryRead(CategoryBase):
@@ -37,6 +39,7 @@ class CategoryRead(CategoryBase):
     is_hidden: bool = False
     treat_as_transfer: bool = False
     is_ignored: bool = False
+    position: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 

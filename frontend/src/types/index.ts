@@ -278,6 +278,8 @@ export interface Category {
   is_hidden: boolean
   treat_as_transfer: boolean
   is_ignored: boolean
+  /** Order inside its group (fork) */
+  position?: number
 }
 
 /** Active rules that assign a category, used when retiring one. */
@@ -302,7 +304,71 @@ export interface CategoryGroup {
   position: number
   is_system: boolean
   is_hidden: boolean
+  /** The group holds income, not spending (fork) */
+  is_income?: boolean
   categories: Category[]
+}
+
+/** Categories screen (fork): one category in a month */
+export interface OverviewCategory {
+  id: string
+  name: string
+  icon: string
+  color: string
+  position: number
+  is_hidden: boolean
+  is_ignored: boolean
+  treat_as_transfer: boolean
+  is_system: boolean
+  group_id: string | null
+  amount: number
+  limit: number | null
+  prev_limit: number | null
+}
+
+export interface OverviewGroup {
+  id: string
+  name: string
+  icon: string
+  color: string
+  position: number
+  is_hidden: boolean
+  is_income: boolean
+  is_system: boolean
+  limit: number | null
+  prev_limit: number | null
+  categories: OverviewCategory[]
+}
+
+export interface CategoryOverview {
+  month: string
+  currency: string
+  total_limit: number | null
+  prev_total_limit: number | null
+  groups: OverviewGroup[]
+  ungrouped: OverviewCategory[]
+}
+
+export type CategoryLimitScope = 'category' | 'group' | 'total'
+
+/** Tags (fork): a tag is a #hashtag in a transaction's notes */
+export interface TagInfo {
+  name: string
+  color: string
+  icon: string
+}
+
+export interface TagOverviewRow extends TagInfo {
+  registered: boolean
+  amount: number
+  count: number
+}
+
+export interface TagOverview {
+  month: string
+  currency: string
+  total: number
+  tags: TagOverviewRow[]
 }
 
 export interface ConnectionInstitution {

@@ -284,7 +284,8 @@ async def test_hide_system_category_filters_default_list(
 
 
 @pytest.mark.asyncio
-async def test_cannot_hide_user_category(client: AsyncClient, auth_headers):
+async def test_can_hide_user_category(client: AsyncClient, auth_headers):
+    # Fork: any category can be hidden from the categories screen
     create_response = await client.post(
         "/api/categories",
         headers=auth_headers,
@@ -299,8 +300,8 @@ async def test_cannot_hide_user_category(client: AsyncClient, auth_headers):
         json={"is_hidden": True},
     )
 
-    assert update_response.status_code == 400
-    assert update_response.json()["detail"] == "Only system categories can be hidden"
+    assert update_response.status_code == 200
+    assert update_response.json()["is_hidden"] is True
 
     unhide_response = await client.patch(
         f"/api/categories/{category_id}",

@@ -111,7 +111,7 @@ async def test_hide_system_group_filters_default_list(
 
 
 @pytest.mark.asyncio
-async def test_cannot_hide_user_group(client: AsyncClient, auth_headers):
+async def test_can_hide_user_group(client: AsyncClient, auth_headers):
     create_response = await client.post(
         "/api/category-groups",
         json={"name": "Custom"},
@@ -126,8 +126,9 @@ async def test_cannot_hide_user_group(client: AsyncClient, auth_headers):
         headers=auth_headers,
     )
 
-    assert update_response.status_code == 400
-    assert update_response.json()["detail"] == "Only system category groups can be hidden"
+    # Fork: any group can be hidden from the categories screen
+    assert update_response.status_code == 200
+    assert update_response.json()["is_hidden"] is True
 
     unhide_response = await client.patch(
         f"/api/category-groups/{group_id}",

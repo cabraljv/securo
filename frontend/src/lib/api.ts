@@ -23,6 +23,10 @@ import type {
   CategoryRuleUsage,
   CategoryUsage,
   CategoryGroup,
+  CategoryOverview,
+  CategoryLimitScope,
+  TagInfo,
+  TagOverview,
   BankConnection,
   ConnectionSettings,
   SyncResult,
@@ -526,6 +530,42 @@ export const categories = {
 }
 
 // Category Groups
+// Tags tab (fork)
+export const tagsApi = {
+  overview: async (month: string, accountIds?: string[]): Promise<TagOverview> => {
+    const extra = acctIdsParam(accountIds)
+    const { data } = await api.get('/tags/overview', {
+      params: { month, ...(extra.params ?? {}) },
+      ...(extra.paramsSerializer ? { paramsSerializer: extra.paramsSerializer } : {}),
+    })
+    return data
+  },
+  create: async (body: { name: string; color?: string; icon?: string }): Promise<TagInfo> =>
+    (await api.post('/tags', body)).data,
+  update: async (name: string, body: { name?: string; color?: string; icon?: string }): Promise<TagInfo> =>
+    (await api.patch(`/tags/${encodeURIComponent(name)}`, body)).data,
+  delete: async (name: string): Promise<{ updated: number }> =>
+    (await api.delete(`/tags/${encodeURIComponent(name)}`)).data,
+}
+
+// Categories screen (fork)
+export const categoryOverview = {
+  get: async (month: string, accountIds?: string[]): Promise<CategoryOverview> => {
+    const extra = acctIdsParam(accountIds)
+    const { data } = await api.get('/category-overview', {
+      params: { month, ...(extra.params ?? {}) },
+      ...(extra.paramsSerializer ? { paramsSerializer: extra.paramsSerializer } : {}),
+    })
+    return data
+  },
+  setLimit: async (body: { scope: CategoryLimitScope; id?: string | null; month: string; amount: number | null }) => {
+    await api.put('/category-overview/limits', body)
+  },
+  setOrder: async (body: { groups?: string[]; categories?: Record<string, string[]> }) => {
+    await api.put('/category-overview/order', body)
+  },
+}
+
 export const categoryGroups = {
   list: async (): Promise<CategoryGroup[]> => {
     const { data } = await api.get('/category-groups')

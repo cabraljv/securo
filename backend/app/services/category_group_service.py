@@ -38,6 +38,7 @@ async def create_default_groups(
             color=data["color"],
             position=data["position"],
             is_system=True,
+            is_income=key == "income",
         )
         session.add(group)
         groups[key] = group
@@ -100,8 +101,6 @@ async def update_group(
         return None
 
     changes = data.model_dump(exclude_unset=True)
-    if changes.get("is_hidden") is True and not group.is_system:
-        raise CategoryGroupVisibilityError("Only system category groups can be hidden")
 
     for key, value in changes.items():
         setattr(group, key, value)

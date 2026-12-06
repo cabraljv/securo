@@ -28,6 +28,9 @@ class CategoryGroup(Base, PluginOrigin):
     position: Mapped[int] = mapped_column(Integer, default=0)
     is_system: Mapped[bool] = mapped_column(Boolean, default=False)
     is_hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # Fork: the group's categories are income (the "Receitas" side of the
+    # categories screen) instead of spending.
+    is_income: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
     user: Mapped["User"] = relationship(back_populates="category_groups")
     categories: Mapped[list["Category"]] = relationship(

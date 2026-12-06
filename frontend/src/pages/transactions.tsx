@@ -150,8 +150,9 @@ export default function TransactionsPage() {
     return initial ? initial.split(',') : []
   })
   const [filterCategoryIds, setFilterCategoryIds] = useState<string[]>(() => {
+    // Comma-separated: the categories screen opens a whole group (fork)
     const initial = searchParams.get('category_id')
-    return initial ? [initial] : []
+    return initial ? initial.split(',') : []
   })
   const [filterUncategorized, setFilterUncategorized] = useState<boolean>(false)
   const [filterFlag, setFilterFlag] = useState<FlagFilter>(() => parseFlagFilter(searchParams.get('flagged')))

@@ -1,7 +1,7 @@
 import uuid
 from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import Boolean, ForeignKey, Index, String
+from sqlalchemy import Integer, Boolean, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -28,6 +28,8 @@ class Category(Base, PluginOrigin):
     color: Mapped[str] = mapped_column(String(7), default="#6B7280")
     is_system: Mapped[bool] = mapped_column(Boolean, default=False)
     is_hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # Order inside its group (fork: "Organizar" on the categories screen)
+    position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     # Flag for "money that moves rather than money earned or spent".
     # Transactions in these categories are excluded from income/expense

@@ -11,6 +11,7 @@ class CategoryGroupBase(BaseModel):
     icon: str = Field("folder", max_length=ICON_MAX_LENGTH)
     color: str = "#6B7280"
     position: int = 0
+    is_income: bool = False
 
 
 class CategoryGroupCreate(CategoryGroupBase):
@@ -23,6 +24,7 @@ class CategoryGroupUpdate(BaseModel):
     color: Optional[str] = None
     position: Optional[int] = None
     is_hidden: Optional[bool] = None
+    is_income: Optional[bool] = None
 
 
 class CategoryGroupRead(CategoryGroupBase):

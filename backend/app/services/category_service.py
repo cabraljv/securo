@@ -146,7 +146,7 @@ async def get_categories(
         select(Category)
         .outerjoin(CategoryGroup, Category.group_id == CategoryGroup.id)
         .where(*filters)
-        .order_by(Category.is_hidden.asc(), Category.is_system.desc(), Category.name)
+        .order_by(Category.is_hidden.asc(), Category.position, Category.is_system.desc(), Category.name)
     )
     return list(result.scalars().all())
 
@@ -263,8 +263,6 @@ async def update_category(
     changes = data.model_dump(exclude_unset=True)
     if "group_id" in changes:
         await _ensure_group_in_workspace(session, workspace_id, changes["group_id"])
-    if changes.get("is_hidden") is True and not category.is_system:
-        raise CategoryVisibilityError("Only system categories can be hidden")
     if (
         (changes.get("is_hidden") is True and not category.is_hidden)
         or (changes.get("is_ignored") is True and not category.is_ignored)

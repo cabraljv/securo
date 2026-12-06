@@ -1,727 +1,509 @@
-import React, { useMemo, useState } from 'react'
+/**
+ * Categories (fork): Visor-style screen. A donut of the month's spending (or
+ * income) against the limit, and every group with its categories, what went
+ * into each and their limits. Clicking a row opens its transactions.
+ */
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import axios from 'axios'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { categories as categoriesApi, categoryGroups as groupsApi } from '@/lib/api'
-import { extractApiError } from '@/lib/api-errors'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { DeleteConfirmationDialog } from '@/components/delete-confirmation-dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog'
-import type { Category, CategoryGroup, CategoryUsage } from '@/types'
-import { Pencil, Trash2, Plus, ChevronDown, ChevronRight, ChevronsUpDown, Eye, EyeOff } from 'lucide-react'
-import { PageHeader } from '@/components/page-header'
-import { PageRefreshButton } from '@/components/page-refresh-button'
-import { invalidateCategoryQueries } from '@/lib/invalidate-queries'
-import { CategoryIcon } from '@/components/category-icon'
-import { CategorySelect } from '@/components/category-select'
-import { IconPicker } from '@/components/icon-picker'
+  ArrowDownUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  FolderPlus,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Shapes,
+  Tag,
+  Target,
+  Trash2,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react'
+import { accounts as accountsApi, categoryOverview as overviewApi } from '@/lib/api'
+import { extractApiError } from '@/lib/api-errors'
+import { formatCurrency } from '@/lib/format'
+import { monthLabel, shiftMonth } from '@/lib/month-utils'
+import { todayInTimezone } from '@/lib/date-utils'
+import {
+  buildOverviewView,
+  donutSlices,
+  loadFilters,
+  saveFilters,
+  transactionsLink,
+  type CategoryRow,
+  type GroupRow,
+  type OverviewFilters,
+  type OverviewKind,
+} from '@/lib/category-overview'
+import { cn } from '@/lib/utils'
+import { useDisplayLocale } from '@/hooks/use-display-locale'
+import { usePrivacyMode } from '@/hooks/use-privacy-mode'
+import { useEffectiveTimezone } from '@/hooks/use-timezone'
 import { useWorkspace } from '@/contexts/workspace-context'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { CategoryIcon } from '@/components/category-icon'
+import { useCategoryManagement } from '@/components/category-management'
+import { LimitDialog, type LimitTarget } from '@/components/category-overview/limit-dialog'
+import { OrganizeDialog, type OrganizeResult } from '@/components/category-overview/organize-dialog'
+import { FiltersPopover } from '@/components/category-overview/filters-popover'
+import { TagsTab } from '@/components/category-overview/tags-tab'
 
-function SectionCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
-      {children}
-    </div>
-  )
-}
-function SectionHeader({ title, titleExtra, action }: { title: string; titleExtra?: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <div className="px-4 sm:px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-3">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        {titleExtra}
-      </div>
-      {action}
-    </div>
-  )
-}
+type LimitEdit = LimitTarget & { scope: 'category' | 'group' | 'total'; id: string | null }
 
 export default function CategoriesPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { canWrite } = useWorkspace()
-  const [catDialogOpen, setCatDialogOpen] = useState(false)
-  const [editingCat, setEditingCat] = useState<Category | null>(null)
-  const [formIcon, setFormIcon] = useState('circle-help')
-  const [formColor, setFormColor] = useState('#6366f1')
-  const [formTreatAsTransfer, setFormTreatAsTransfer] = useState(false)
-  const [formIgnoreTransfer, setFormIgnoreTransfer] = useState(false)
-  const [groupDialogOpen, setGroupDialogOpen] = useState(false)
-  const [editingGroup, setEditingGroup] = useState<CategoryGroup | null>(null)
-  const [groupFormIcon, setGroupFormIcon] = useState('folder')
-  const [groupFormColor, setGroupFormColor] = useState('#6B7280')
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
-  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null)
-  const [deletingGroup, setDeletingGroup] = useState<CategoryGroup | null>(null)
-  const [hidingCategory, setHidingCategory] = useState<
-    { category: Category; rules: { id: string; name: string }[] } | null
-  >(null)
-  // Set when the category being deleted still holds something. The deletion
-  // then waits for a destination instead of going through.
-  const [transferringCategory, setTransferringCategory] = useState<
-    { category: Category; usage: CategoryUsage } | null
-  >(null)
-  const [transferTargetId, setTransferTargetId] = useState('')
+  const { mask } = usePrivacyMode()
+  const locale = useDisplayLocale()
+  const timeZone = useEffectiveTimezone()
+  const today = todayInTimezone(timeZone)
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const { data: groups } = useQuery({
-    queryKey: ['category-groups', 'management'],
-    queryFn: groupsApi.listIncludingHidden,
-  })
-
-  const { data: categoriesList, isFetching: categoriesFetching } = useQuery({
-    queryKey: ['categories', 'management'],
-    queryFn: categoriesApi.listIncludingHidden,
-  })
-
-  const invalidateAll = () => {
-    invalidateCategoryQueries(queryClient)
+  const tab = searchParams.get('tab') === 'tags' ? 'tags' : 'categories'
+  const requested = searchParams.get('month')
+  const month = requested && /^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : today.slice(0, 7)
+  const kind: OverviewKind = searchParams.get('kind') === 'income' ? 'income' : 'expense'
+  const setParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(searchParams)
+    if (value === null) next.delete(key)
+    else next.set(key, value)
+    setSearchParams(next, { replace: true })
   }
 
-  const createCatMutation = useMutation({
-    mutationFn: (cat: Partial<Category>) => categoriesApi.create(cat),
-    onSuccess: () => { invalidateAll(); setCatDialogOpen(false); toast.success(t('categories.created')) },
+  const [filters, setFilters] = useState<OverviewFilters>(loadFilters)
+  useEffect(() => saveFilters(filters), [filters])
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
+  const [limitEdit, setLimitEdit] = useState<LimitEdit | null>(null)
+  const [organizeOpen, setOrganizeOpen] = useState(false)
+
+  const { data: overview, isPending, isError, error, refetch } = useQuery({
+    queryKey: ['category-overview', month, filters.accountIds],
+    queryFn: () => overviewApi.get(`${month}-01`, filters.accountIds ?? undefined),
+    placeholderData: (prev) => prev,
   })
-  const updateCatMutation = useMutation({
-    mutationFn: ({ id, ...data }: Partial<Category> & { id: string }) => categoriesApi.update(id, data),
-    onSuccess: () => { invalidateAll(); setCatDialogOpen(false); setEditingCat(null); toast.success(t('categories.updated')) },
-    onError: (err: unknown) => toast.error(extractApiError(err, t('common.error'))),
+  const { data: accounts = [] } = useQuery({
+    queryKey: ['accounts', 'category-overview'],
+    queryFn: () => accountsApi.list(false),
   })
 
-  // Hiding is its own mutation: it can also retire the rules that assign the
-  // category, and it must refresh the rule list rather than the category form.
-  const hideCatMutation = useMutation({
-    mutationFn: ({ id, deactivateRules }: { id: string; deactivateRules: boolean }) =>
-      categoriesApi.update(id, { is_hidden: true }, { deactivateRules }),
-    onSuccess: (_data, variables) => {
-      invalidateAll()
-      if (variables.deactivateRules) queryClient.invalidateQueries({ queryKey: ['rules'] })
-      setHidingCategory(null)
-      toast.success(t('categories.updated'))
+  const management = useCategoryManagement()
+  const currency = overview?.currency ?? 'BRL'
+  const fmt = (amount: number) => mask(formatCurrency(amount, currency, locale))
+  const view = useMemo(
+    () => (overview ? buildOverviewView(overview, kind, filters) : null),
+    [overview, kind, filters],
+  )
+
+  const limitMutation = useMutation({
+    mutationFn: (body: { scope: LimitEdit['scope']; id: string | null; amount: number | null }) =>
+      overviewApi.setLimit({ ...body, month: `${month}-01` }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['category-overview'] })
+      queryClient.invalidateQueries({ queryKey: ['budgets'] })
+      setLimitEdit(null)
+      toast.success(t('categoryOverview.limitSaved'))
     },
-    onError: (err: unknown) => toast.error(extractApiError(err, t('common.error'))),
+    onError: (err) => toast.error(extractApiError(err, t('common.error'))),
   })
-
-  // Rules that still file transactions into a category outlive hiding it, so
-  // check for them first and only interrupt the user when there are any.
-  async function handleToggleHidden(cat: Category) {
-    if (cat.is_hidden) {
-      updateCatMutation.mutate({ id: cat.id, is_hidden: false })
-      return
-    }
-    try {
-      const usage = await queryClient.fetchQuery({
-        queryKey: ['category-rule-usage', cat.id],
-        queryFn: () => categoriesApi.ruleUsage(cat.id),
-        staleTime: 0,
-      })
-      if (usage.rules.length === 0) {
-        hideCatMutation.mutate({ id: cat.id, deactivateRules: false })
-        return
-      }
-      setHidingCategory({ category: cat, rules: usage.rules })
-    } catch (err) {
-      toast.error(extractApiError(err, t('common.error')))
-    }
-  }
-  const deleteCatMutation = useMutation({
-    mutationFn: ({ id, transferToId }: { id: string; transferToId?: string }) =>
-      categoriesApi.delete(id, transferToId),
-    onSuccess: (_data, variables) => {
-      invalidateAll()
-      setDeletingCategory(null)
-      setTransferringCategory(null)
-      // A transfer rewrites transactions, budgets, recurring entries and
-      // rules, so the screens built on them are all stale now.
-      if (variables.transferToId) {
-        for (const key of ['transactions', 'budgets', 'recurring-transactions', 'rules']) {
-          queryClient.invalidateQueries({ queryKey: [key] })
-        }
-      }
-      toast.success(t('categories.deleted'))
+  const orderMutation = useMutation({
+    mutationFn: (body: OrganizeResult) => overviewApi.setOrder(body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['category-overview'] })
+      queryClient.invalidateQueries({ queryKey: ['category-groups'] })
+      queryClient.invalidateQueries({ queryKey: ['categories'] })
+      setOrganizeOpen(false)
     },
-    onError: (err: unknown) => {
-      // The API answers 409 with an English sentence; show the translated one instead.
-      if (axios.isAxiosError(err) && err.response?.status === 409) {
-        toast.error(t('categories.deleteInUse'))
-        return
-      }
-      toast.error(extractApiError(err, t('common.error')))
-    },
+    onError: (err) => toast.error(extractApiError(err, t('common.error'))),
   })
 
-  // Deleting used to be refused whenever anything pointed at the category.
-  // Now the references are counted first, and the user is only interrupted
-  // when there is something to decide.
-  async function handleDeleteCategory(cat: Category) {
-    try {
-      const usage = await queryClient.fetchQuery({
-        queryKey: ['category-usage', cat.id],
-        queryFn: () => categoriesApi.usage(cat.id),
-        staleTime: 0,
-      })
-      const isUsed =
-        usage.transactions > 0
-        || usage.budgets > 0
-        || usage.recurring_transactions > 0
-        || usage.rules.length > 0
-      if (!isUsed) {
-        setDeletingCategory(cat)
-        return
-      }
-      setTransferTargetId('')
-      setTransferringCategory({ category: cat, usage })
-    } catch (err) {
-      toast.error(extractApiError(err, t('common.error')))
-    }
-  }
-
-  // What the destination picker offers: every visible category except the one
-  // on its way out, kept in its groups so it reads like the pickers elsewhere.
-  const transferOptions = useMemo(() => {
-    const sourceId = transferringCategory?.category.id
-    const available = (categoriesList ?? []).filter(
-      (cat) => !cat.is_hidden && cat.id !== sourceId,
-    )
-    const availableIds = new Set(available.map((cat) => cat.id))
-    return {
-      categories: available,
-      groups: (groups ?? [])
-        .filter((group) => !group.is_hidden)
-        .map((group) => ({
-          ...group,
-          categories: (group.categories ?? []).filter((cat) => availableIds.has(cat.id)),
-        }))
-        .filter((group) => group.categories.length > 0),
-    }
-  }, [categoriesList, groups, transferringCategory])
-
-  const createGroupMutation = useMutation({
-    mutationFn: (g: Partial<CategoryGroup>) => groupsApi.create(g),
-    onSuccess: () => { invalidateAll(); setGroupDialogOpen(false); toast.success(t('groups.created')) },
-  })
-  const updateGroupMutation = useMutation({
-    mutationFn: ({ id, ...data }: Partial<CategoryGroup> & { id: string }) => groupsApi.update(id, data),
-    onSuccess: () => { invalidateAll(); setGroupDialogOpen(false); setEditingGroup(null); toast.success(t('groups.updated')) },
-    onError: () => { toast.error(t('common.error')) },
-  })
-  const deleteGroupMutation = useMutation({
-    mutationFn: (id: string) => groupsApi.delete(id),
-    onSuccess: () => { invalidateAll(); setDeletingGroup(null); toast.success(t('groups.deleted')) },
-    onError: (err: unknown) => {
-      toast.error(extractApiError(err, t('common.error')))
-    },
-  })
-
-  const toggleCollapse = (groupId: string) => {
-    setCollapsedGroups((prev) => {
+  const uiLocale = i18n.resolvedLanguage ?? i18n.language
+  const monthTitle = monthLabel(month, uiLocale).replace(/^\p{L}/u, (l) => l.toLocaleUpperCase(uiLocale))
+  const toggleCollapsed = (id: string) =>
+    setCollapsed((prev) => {
       const next = new Set(prev)
-      if (next.has(groupId)) next.delete(groupId)
-      else next.add(groupId)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
-  }
 
-  const ungrouped = categoriesList?.filter((c) => !c.group_id) ?? []
+  const groupName = (g: GroupRow) => (g.isUngrouped ? t('groups.noGroup') : g.name)
 
-  const openCatDialog = (cat: Category | null) => {
-    setEditingCat(cat)
-    setFormIcon(cat?.icon ?? 'circle-help')
-    setFormColor(cat?.color ?? '#6366f1')
-    setFormTreatAsTransfer(cat?.treat_as_transfer ?? false)
-    setFormIgnoreTransfer(cat?.is_ignored ?? false)
-    setCatDialogOpen(true)
-  }
+  const editGroupLimit = (g: GroupRow) =>
+    setLimitEdit({
+      scope: 'group', id: g.id, title: g.name, icon: g.icon, color: g.color,
+      current: g.limit, prev: g.prev_limit,
+      fallback: g.limitIsOwn ? null : g.effectiveLimit,
+    })
+  const editCategoryLimit = (c: CategoryRow) =>
+    setLimitEdit({
+      scope: 'category', id: c.id, title: c.name, icon: c.icon, color: c.color,
+      current: c.limit, prev: c.prev_limit,
+    })
+  const editTotalLimit = () =>
+    view && overview && setLimitEdit({
+      scope: 'total', id: null, title: t('categoryOverview.monthLimit', { month: monthTitle }),
+      current: overview.total_limit, prev: overview.prev_total_limit,
+      fallback: view.limitIsOwn ? null : view.limit,
+    })
 
-  const openGroupDialog = (group: CategoryGroup | null) => {
-    setEditingGroup(group)
-    setGroupFormIcon(group?.icon ?? 'folder')
-    setGroupFormColor(group?.color ?? '#6B7280')
-    setGroupDialogOpen(true)
-  }
+  const organizeSections = useMemo(() => {
+    if (!overview) return []
+    const toItems = (income: boolean) =>
+      [...overview.groups]
+        .filter((g) => g.is_income === income)
+        .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
+        .map((g) => ({
+          id: g.id, name: g.name, icon: g.icon, color: g.color,
+          children: [...g.categories]
+            .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
+            .map((c) => ({ id: c.id, name: c.name, icon: c.icon, color: c.color })),
+        }))
+    return [
+      { title: t('categoryOverview.expenses'), items: toItems(false) },
+      { title: t('categoryOverview.income'), items: toItems(true) },
+    ].filter((s) => s.items.length > 0)
+  }, [overview, t])
 
-  const renderHiddenBadge = (label: string) => (
-    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
-      {label}
+  const amountCell = (amount: number, limit: number | null, over: boolean, bold: boolean) => (
+    <span className="tabular-nums whitespace-nowrap text-sm">
+      <span className={cn(bold ? 'font-semibold' : 'font-medium', over ? 'text-rose-500' : 'text-foreground')}>
+        {fmt(amount)}
+      </span>
+      {limit != null && <span className="text-xs text-muted-foreground"> / {fmt(limit)}</span>}
     </span>
   )
 
-  const renderCategoryItem = (cat: Category) => (
-    <div key={cat.id} className={`flex items-center gap-3 px-4 sm:px-5 ps-6 sm:ps-12 py-2.5 border-b border-border last:border-0 hover:bg-muted transition-colors ${cat.is_hidden ? 'opacity-60' : ''}`}>
-      <CategoryIcon icon={cat.icon} color={cat.color} size="md" />
-      <div className="flex-1 min-w-0 flex items-center gap-2">
-        <span className="text-sm font-medium text-foreground truncate">{cat.name}</span>
-        {cat.is_hidden && renderHiddenBadge(t('categories.hiddenBadge'))}
-        {cat.treat_as_transfer && (
-          <span
-            className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0"
-            title={t('categories.treatAsTransferDesc')}
-          >
-            {t('categories.treatAsTransferBadge')}
-          </span>
+  const renderCategory = (c: CategoryRow) => {
+    const empty = c.amount === 0
+    return (
+      <div
+        key={c.id}
+        className={cn(
+          'group/row flex items-center gap-3 ps-10 pe-2 py-2 hover:bg-muted/60 rounded-md',
+          (empty || c.excluded) && 'opacity-50',
+          c.is_hidden && 'opacity-40',
         )}
-        {cat.is_ignored && (
-          <span
-            className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0"
-            title={t('categories.ignoreTransferDesc')}
-          >
-            {t('categories.ignoreTransferBadge')}
-          </span>
-        )}
+      >
+        <button
+          type="button"
+          className="flex flex-1 min-w-0 items-center gap-3 text-start"
+          onClick={() => navigate(transactionsLink([c.id], month))}
+        >
+          <CategoryIcon icon={c.icon} color={c.color} size="sm" />
+          <span className="truncate text-sm text-foreground">{c.name}</span>
+          {c.is_hidden && <Badge>{t('categories.hiddenBadge')}</Badge>}
+          {c.excluded && <Badge>{t('categoryOverview.outOfAnalysis')}</Badge>}
+        </button>
+        {amountCell(c.amount, c.limit, c.overLimit, false)}
+        {canWrite ? (
+          <RowMenu>
+            {kind === 'expense' && (
+              <DropdownMenuItem onClick={() => editCategoryLimit(c)}>
+                <Target size={14} /> {c.limit != null ? t('categoryOverview.editLimit') : t('categoryOverview.setLimit')}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => management.openCategoryDialog(c)}>
+              <Pencil size={14} /> {t('common.edit')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => management.toggleCategoryHidden(c)}>
+              {c.is_hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+              {c.is_hidden ? t('categoryOverview.unhide') : t('categoryOverview.hide')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => management.deleteCategory(c)}>
+              <Trash2 size={14} /> {t('common.delete')}
+            </DropdownMenuItem>
+          </RowMenu>
+        ) : <span className="w-7" />}
       </div>
-      <div className="hidden sm:flex items-center gap-2 shrink-0">
-        <span className="inline-block w-3.5 h-3.5 rounded-full border border-black/10" style={{ backgroundColor: cat.color }} />
-        <span className="text-xs text-muted-foreground font-mono">{cat.color}</span>
-      </div>
-      {canWrite && (
-        <div className="flex items-center gap-1 shrink-0 ms-2">
+    )
+  }
+
+  const renderGroup = (g: GroupRow) => {
+    const isCollapsed = collapsed.has(g.id)
+    return (
+      <div key={g.id} className={cn('py-1', g.is_hidden && 'opacity-50')}>
+        <div className="flex items-center gap-2 pe-2 py-1.5 hover:bg-muted/60 rounded-md">
           <button
-            className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
-            onClick={() => openCatDialog(cat)}
-            title={t('common.edit')}
+            type="button"
+            className="p-1 text-muted-foreground hover:text-foreground"
+            onClick={() => toggleCollapsed(g.id)}
+            aria-label={isCollapsed ? t('categories.expandAll') : t('categories.collapseAll')}
           >
-            <Pencil size={13} />
+            {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
           </button>
-          {cat.is_system && (
-            <button
-              className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
-              onClick={() => handleToggleHidden(cat)}
-              disabled={updateCatMutation.isPending || hideCatMutation.isPending}
-              title={cat.is_hidden ? t('categories.showDefault') : t('categories.hideDefault')}
-            >
-              {cat.is_hidden ? <Eye size={13} /> : <EyeOff size={13} />}
-            </button>
-          )}
           <button
-            className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 hover:bg-rose-50 transition-colors"
-            onClick={() => handleDeleteCategory(cat)}
-            disabled={deleteCatMutation.isPending}
-            title={t('common.delete')}
+            type="button"
+            className="flex flex-1 min-w-0 items-center gap-2.5 text-start"
+            onClick={() => navigate(transactionsLink(g.allCategoryIds, month))}
           >
-            <Trash2 size={13} />
+            <CategoryIcon icon={g.icon} color={g.color} size="sm" />
+            <span className="truncate text-sm font-semibold text-foreground">{groupName(g)}</span>
+            <span className="text-xs text-muted-foreground">({g.categories.length})</span>
+            {g.is_hidden && <Badge>{t('groups.hiddenBadge')}</Badge>}
           </button>
+          {amountCell(g.amount, g.effectiveLimit, g.overLimit, true)}
+          {canWrite && !g.isUngrouped ? (
+            <RowMenu>
+              {kind === 'expense' && (
+                <DropdownMenuItem onClick={() => editGroupLimit(g)}>
+                  <Target size={14} /> {g.limitIsOwn ? t('categoryOverview.editLimit') : t('categoryOverview.setLimit')}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => management.openCategoryDialog(null, g.id)}>
+                <Plus size={14} /> {t('categoryOverview.addSubcategory')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => management.openGroupDialog(g)}>
+                <Pencil size={14} /> {t('common.edit')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => management.toggleGroupHidden(g)}>
+                {g.is_hidden ? <Eye size={14} /> : <EyeOff size={14} />}
+                {g.is_hidden ? t('categoryOverview.unhide') : t('categoryOverview.hide')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={() => management.deleteGroup(g)}>
+                <Trash2 size={14} /> {t('common.delete')}
+              </DropdownMenuItem>
+            </RowMenu>
+          ) : <span className="w-7" />}
         </div>
-      )}
-    </div>
-  )
+        {!isCollapsed && g.categories.map(renderCategory)}
+      </div>
+    )
+  }
+
+  const slices = view ? donutSlices(view) : []
+  const centerBalance = kind === 'expense' && filters.showBalance && view?.limit != null
+  const centerValue = view ? (centerBalance ? (view.limit as number) - view.amount : view.amount) : 0
 
   return (
     <div>
-      <PageHeader
-        section={t('categories.title')}
-        title={t('categories.title')}
-        action={
-          <PageRefreshButton
-            onRefresh={() => queryClient.refetchQueries({ type: 'active' })}
-            refreshing={categoriesFetching}
-          />
-        }
-      />
-
-      <p className="mb-4 text-sm text-muted-foreground">
-        {t('categories.hiddenScopeDescription')}
-      </p>
-
-      <SectionCard>
-        <SectionHeader
-          title={t('categories.title')}
-          titleExtra={
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <h1 className="me-3 text-2xl font-semibold tracking-tight text-foreground">{t('categories.title')}</h1>
+        <div className="flex rounded-lg bg-muted p-0.5">
+          {([
+            ['categories', Shapes, t('categories.title')],
+            ['tags', Tag, t('categoryOverview.tags')],
+          ] as const).map(([key, Icon, label]) => (
             <button
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-              onClick={() => {
-                if (!groups) return
-                const allCollapsed = groups.every((g) => collapsedGroups.has(g.id))
-                if (allCollapsed) {
-                  setCollapsedGroups(new Set())
-                } else {
-                  setCollapsedGroups(new Set(groups.map((g) => g.id)))
-                }
-              }}
+              key={key}
+              type="button"
+              onClick={() => setParam('tab', key === 'categories' ? null : key)}
+              className={cn(
+                'flex items-center gap-1.5 rounded-md px-3 py-1 text-sm transition-colors',
+                tab === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              )}
             >
-              <ChevronsUpDown size={13} />
-              {groups && groups.every((g) => collapsedGroups.has(g.id)) ? t('categories.expandAll') : t('categories.collapseAll')}
+              <Icon size={14} /> {label}
             </button>
-          }
-          action={
-            canWrite ? (
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 h-8"
-                  onClick={() => openGroupDialog(null)}
-                  aria-label={t('groups.add')}
-                  title={t('groups.add')}
-                >
-                  <Plus size={13} /> <span className="hidden sm:inline">{t('groups.add')}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  className="gap-1.5 h-8"
-                  onClick={() => openCatDialog(null)}
-                  aria-label={t('categories.addCategory')}
-                  title={t('categories.addCategory')}
-                >
-                  <Plus size={13} /> <span className="hidden sm:inline">{t('categories.addCategory')}</span>
-                </Button>
-              </div>
-            ) : undefined
-          }
-        />
-        <div>
-          {groups?.map((group) => {
-            const isCollapsed = collapsedGroups.has(group.id)
-            return (
-              <div key={group.id} className={group.is_hidden ? 'opacity-60' : ''}>
-                <div className="flex items-center gap-2 px-4 sm:px-5 py-3 border-b border-border bg-muted/40">
-                  <button
-                    className="flex items-center gap-2 flex-1 min-w-0 text-start"
-                    onClick={() => toggleCollapse(group.id)}
-                  >
-                    {isCollapsed ? <ChevronRight size={14} className="text-muted-foreground shrink-0" /> : <ChevronDown size={14} className="text-muted-foreground shrink-0" />}
-                    <CategoryIcon icon={group.icon} color={group.color} size="md" />
-                    <span className="text-sm font-semibold" style={{ color: group.color }}>{group.name}</span>
-                    {group.is_hidden && renderHiddenBadge(t('groups.hiddenBadge'))}
-                    <span className="text-xs text-muted-foreground">({group.categories.length})</span>
-                  </button>
-                  {canWrite && (
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
-                        onClick={() => openGroupDialog(group)}
-                        title={t('common.edit')}
-                      >
-                        <Pencil size={13} />
-                      </button>
-                      {group.is_system && (
-                        <button
-                          className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
-                          onClick={() => updateGroupMutation.mutate({ id: group.id, is_hidden: !group.is_hidden })}
-                          disabled={updateGroupMutation.isPending}
-                          title={group.is_hidden ? t('groups.showDefault') : t('groups.hideDefault')}
-                        >
-                          {group.is_hidden ? <Eye size={13} /> : <EyeOff size={13} />}
-                        </button>
-                      )}
-                      <button
-                        className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 hover:bg-rose-50 transition-colors"
-                        onClick={() => setDeletingGroup(group)}
-                        disabled={deleteGroupMutation.isPending}
-                        title={t('common.delete')}
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                {!isCollapsed && group.categories.map(renderCategoryItem)}
-              </div>
-            )
-          })}
-          {ungrouped.length > 0 && (
-            <div>
-              <div className="px-5 py-3 border-b border-border bg-muted/40">
-                <span className="text-sm font-semibold text-muted-foreground">{t('groups.noGroup')}</span>
-              </div>
-              {ungrouped.map(renderCategoryItem)}
-            </div>
-          )}
+          ))}
         </div>
-      </SectionCard>
-
-      {/* Category Dialog */}
-      <Dialog open={catDialogOpen} onOpenChange={() => { setCatDialogOpen(false); setEditingCat(null) }}>
-        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden">
-          <DialogHeader>
-            <DialogTitle>{editingCat ? t('categories.editCategory') : t('categories.newCategory')}</DialogTitle>
-          </DialogHeader>
-          <form
-            key={editingCat?.id ?? 'new'}
-            onSubmit={(e) => {
-              e.preventDefault()
-              const formData = new FormData(e.currentTarget)
-              const data = {
-                name: formData.get('name') as string,
-                icon: formData.get('icon') as string,
-                color: formData.get('color') as string,
-                group_id: (formData.get('group_id') as string) || null,
-                treat_as_transfer: formTreatAsTransfer,
-                is_ignored: formIgnoreTransfer
-              }
-              if (editingCat) {
-                updateCatMutation.mutate({ id: editingCat.id, ...data })
-              } else {
-                createCatMutation.mutate(data)
-              }
-            }}
-            className="flex min-h-0 flex-1 flex-col"
-          >
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pe-3">
-              <div className="space-y-2">
-                <Label>{t('groups.name')}</Label>
-                <Input name="name" defaultValue={editingCat?.name ?? ''} required />
-              </div>
-              <div className="space-y-2">
-                <Label>{t('categories.group')}</Label>
-                <select
-                  name="group_id"
-                  defaultValue={editingCat?.group_id ?? ''}
-                  className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-card text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">{t('categories.noGroup')}</option>
-                  {groups?.filter((g) => !g.is_hidden || g.id === editingCat?.group_id).map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name}{g.is_hidden ? ` (${t('groups.hiddenBadge')})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label>{t('groups.color')}</Label>
-                <Input name="color" type="color" value={formColor} onChange={(e) => setFormColor(e.target.value)} required className="h-9 px-2 py-1" />
-              </div>
-              <div className="space-y-2">
-                <Label>{t('groups.icon')}</Label>
-                <IconPicker value={formIcon} color={formColor} onChange={setFormIcon} />
-                <input type="hidden" name="icon" value={formIcon} />
-              </div>
-              <div className="pt-2 border-t border-border">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formTreatAsTransfer}
-                    onChange={(e) => setFormTreatAsTransfer(e.target.checked)}
-                    className="h-4 w-4 mt-0.5 rounded border-border shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground">{t('categories.treatAsTransfer')}</span>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t('categories.treatAsTransferDesc')}</p>
-                  </div>
-                </label>
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formIgnoreTransfer}
-                    onChange={(e) => setFormIgnoreTransfer(e.target.checked)}
-                    className="h-4 w-4 mt-0.5 rounded border-border shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-foreground">{t('categories.ignoreTransfer')}</span>
-                    <p className="text-xs text-muted-foreground mt-0.5">{t('categories.ignoreTransferDesc')}</p>
-                  </div>
-                </label>
-              </div>
-            </div>
-            <DialogFooter className="mt-2 shrink-0 border-t pt-4">
-              <Button type="button" variant="outline" onClick={() => { setCatDialogOpen(false); setEditingCat(null) }}>
-                {t('common.cancel')}
+        {tab === 'categories' && (
+          <>
+            <FiltersPopover
+              filters={filters}
+              onChange={setFilters}
+              accounts={accounts}
+              groups={(overview?.groups ?? []).filter((g) => g.is_income === (kind === 'income'))}
+            />
+            {canWrite && (
+              <Button variant="outline" size="sm" className="gap-1.5 h-8" onClick={() => setOrganizeOpen(true)} disabled={!overview}>
+                <ArrowDownUp size={13} /> {t('categoryOverview.organize')}
               </Button>
-              <Button type="submit">{t('common.save')}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+            )}
+            {canWrite && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" className="ms-auto gap-1.5 h-8">
+                    <Plus size={13} /> {t('categoryOverview.new')}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => management.openGroupDialog(null, kind === 'income')}>
+                    <FolderPlus size={14} /> {t('groups.add')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => management.openCategoryDialog(null)}>
+                    <Plus size={14} /> {t('categories.addCategory')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </>
+        )}
+      </div>
 
-      {/* Group Dialog */}
-      <Dialog open={groupDialogOpen} onOpenChange={() => { setGroupDialogOpen(false); setEditingGroup(null) }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{editingGroup ? t('groups.edit') : t('groups.new')}</DialogTitle>
-          </DialogHeader>
-          <form
-            key={editingGroup?.id ?? 'new-group'}
-            onSubmit={(e) => {
-              e.preventDefault()
-              const formData = new FormData(e.currentTarget)
-              const data = {
-                name: formData.get('name') as string,
-                icon: formData.get('icon') as string,
-                color: formData.get('color') as string,
-                position: parseInt(formData.get('position') as string) || 0,
-              }
-              if (editingGroup) {
-                updateGroupMutation.mutate({ id: editingGroup.id, ...data })
-              } else {
-                createGroupMutation.mutate(data)
-              }
-            }}
-            className="space-y-4"
-          >
-            <div className="space-y-2">
-              <Label>{t('groups.name')}</Label>
-              <Input name="name" defaultValue={editingGroup?.name ?? ''} required />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('groups.position')}</Label>
-              <Input name="position" type="number" defaultValue={editingGroup?.position?.toString() ?? '0'} />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('groups.color')}</Label>
-              <Input name="color" type="color" value={groupFormColor} onChange={(e) => setGroupFormColor(e.target.value)} required className="h-9 px-2 py-1" />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('groups.icon')}</Label>
-              <IconPicker value={groupFormIcon} color={groupFormColor} onChange={setGroupFormIcon} />
-              <input type="hidden" name="icon" value={groupFormIcon} />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => { setGroupDialogOpen(false); setEditingGroup(null) }}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit">{t('common.save')}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <DeleteConfirmationDialog
-        open={!!deletingCategory}
-        title={t('categories.confirmDeleteTitle')}
-        description={t('categories.confirmDeleteDescription', { name: deletingCategory?.name })}
-        isPending={deleteCatMutation.isPending}
-        onClose={() => setDeletingCategory(null)}
-        onConfirm={() =>
-          deletingCategory && deleteCatMutation.mutate({ id: deletingCategory.id })
-        }
-      />
-
-      <DeleteConfirmationDialog
-        open={!!deletingGroup}
-        title={t('groups.confirmDeleteTitle')}
-        description={t('groups.confirmDeleteDescription', { name: deletingGroup?.name })}
-        isPending={deleteGroupMutation.isPending}
-        onClose={() => setDeletingGroup(null)}
-        onConfirm={() => deletingGroup && deleteGroupMutation.mutate(deletingGroup.id)}
-      />
-
-      <Dialog
-        open={!!transferringCategory}
-        onOpenChange={(open) => {
-          if (!open && !deleteCatMutation.isPending) setTransferringCategory(null)
-        }}
-      >
-        <DialogContent className="sm:max-w-md" showCloseButton={!deleteCatMutation.isPending}>
-          <DialogHeader>
-            <DialogTitle>
-              {t('categories.deleteInUseTitle', { name: transferringCategory?.category.name })}
-            </DialogTitle>
-            <DialogDescription>{t('categories.deleteInUseDescription')}</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <ul className="rounded-lg border border-border divide-y divide-border">
+      {tab === 'tags' ? (
+        <TagsTab month={month} onMonthChange={(m) => setParam('month', m)} accountIds={filters.accountIds} />
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[260px_1fr] items-start">
+          <div className="bg-card rounded-xl border border-border p-3 lg:sticky lg:top-4">
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-0.5 text-sm">
               {([
-                ['nav.transactions', transferringCategory?.usage.transactions ?? 0],
-                ['nav.budgets', transferringCategory?.usage.budgets ?? 0],
-                ['nav.recurring', transferringCategory?.usage.recurring_transactions ?? 0],
-                ['nav.rules', transferringCategory?.usage.rules.length ?? 0],
-              ] as const)
-                .filter(([, count]) => count > 0)
-                .map(([label, count]) => (
-                  <li
-                    key={label}
-                    className="flex items-center justify-between px-3 py-2 text-sm"
-                  >
-                    <span className="text-muted-foreground">{t(label)}</span>
-                    <span className="font-medium text-foreground tabular-nums">{count}</span>
-                  </li>
-                ))}
-            </ul>
-            <div className="space-y-2">
-              <Label>{t('categories.deleteTransferLabel')}</Label>
-              <CategorySelect
-                value={transferTargetId}
-                onChange={setTransferTargetId}
-                categories={transferOptions.categories}
-                groups={transferOptions.groups}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setTransferringCategory(null)}
-              disabled={deleteCatMutation.isPending}
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={!transferTargetId || deleteCatMutation.isPending}
-              onClick={() =>
-                transferringCategory
-                && deleteCatMutation.mutate({
-                  id: transferringCategory.category.id,
-                  transferToId: transferTargetId,
-                })
-              }
-            >
-              <Trash2 size={14} className="me-1" />
-              {t('categories.deleteAndTransfer')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={!!hidingCategory} onOpenChange={(open) => !open && setHidingCategory(null)}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {t('categories.hideWithRulesTitle', { name: hidingCategory?.category.name })}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">
-              {t('categories.hideWithRulesDescription', { count: hidingCategory?.rules.length ?? 0 })}
-            </p>
-            <ul className="max-h-40 overflow-y-auto rounded-lg border border-border divide-y divide-border">
-              {hidingCategory?.rules.map((rule) => (
-                <li key={rule.id} className="px-3 py-2 text-sm text-foreground truncate">
-                  {rule.name}
-                </li>
+                ['expense', TrendingDown, t('categoryOverview.expenses')],
+                ['income', TrendingUp, t('categoryOverview.income')],
+              ] as const).map(([key, Icon, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setParam('kind', key === 'expense' ? null : key)}
+                  className={cn(
+                    'flex items-center justify-center gap-1.5 rounded-md py-1.5 transition-colors',
+                    kind === key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <Icon size={14} className={key === 'expense' ? 'text-rose-500' : 'text-emerald-500'} /> {label}
+                </button>
               ))}
-            </ul>
-          </div>
-          <DialogFooter className="gap-2 sm:justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => setHidingCategory(null)}
-              disabled={hideCatMutation.isPending}
-            >
-              {t('common.cancel')}
-            </Button>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={() =>
-                  hidingCategory
-                  && hideCatMutation.mutate({ id: hidingCategory.category.id, deactivateRules: false })
-                }
-                disabled={hideCatMutation.isPending}
-              >
-                {t('categories.hideKeepRules')}
-              </Button>
-              <Button
-                onClick={() =>
-                  hidingCategory
-                  && hideCatMutation.mutate({ id: hidingCategory.category.id, deactivateRules: true })
-                }
-                disabled={hideCatMutation.isPending}
-              >
-                {t('categories.hideAndTurnOffRules')}
-              </Button>
             </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+
+            <div className="mt-3 flex items-center justify-between rounded-lg bg-muted/60 px-1 py-1">
+              <button type="button" className="p-1.5 text-muted-foreground hover:text-foreground" onClick={() => setParam('month', shiftMonth(month, -1))} aria-label={t('categoryOverview.prevMonth')}>
+                <ChevronLeft size={16} />
+              </button>
+              <div className="text-center leading-tight">
+                <p className="text-[10px] text-muted-foreground">{t('categoryOverview.yourMonth')}</p>
+                <p className="text-sm font-semibold text-foreground">{monthTitle}</p>
+              </div>
+              <button type="button" className="p-1.5 text-muted-foreground hover:text-foreground" onClick={() => setParam('month', shiftMonth(month, 1))} aria-label={t('categoryOverview.nextMonth')}>
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="relative mx-auto mt-3 aspect-square w-full max-w-[220px] text-muted">
+              {view ? (
+                <>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={slices.length > 0 ? slices : [{ key: 'none', value: 1, color: 'currentColor' }]}
+                        dataKey="value"
+                        nameKey="key"
+                        innerRadius="76%"
+                        outerRadius="100%"
+                        startAngle={90}
+                        endAngle={-270}
+                        stroke="none"
+                        isAnimationActive={false}
+                      >
+                        {(slices.length > 0 ? slices : [{ key: 'none', color: 'currentColor' }]).map((s) => (
+                          <Cell key={s.key} fill={s.color} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <p className="text-xs text-muted-foreground">
+                      {kind === 'income'
+                        ? t('categoryOverview.receivedTotal')
+                        : centerBalance
+                          ? (centerValue < 0 ? t('categoryOverview.overLimit') : t('categoryOverview.balance'))
+                          : t('categoryOverview.spentTotal')}
+                    </p>
+                    <p className={cn('text-2xl font-semibold tabular-nums', centerBalance && centerValue < 0 ? 'text-rose-500' : 'text-foreground')}>
+                      {fmt(Math.abs(centerValue))}
+                    </p>
+                    {kind === 'expense' && (
+                      <button
+                        type="button"
+                        disabled={!canWrite}
+                        onClick={editTotalLimit}
+                        className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground disabled:hover:text-muted-foreground"
+                      >
+                        {view.limit != null
+                          ? <>{centerBalance ? `/ ${fmt(view.limit)}` : `${fmt(view.amount)} / ${fmt(view.limit)}`}</>
+                          : t('categoryOverview.setMonthLimit')}
+                        {canWrite && <Pencil size={11} />}
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <Skeleton className="h-full w-full rounded-full" />
+              )}
+            </div>
+          </div>
+
+          <div className="bg-card rounded-xl border border-border p-2">
+            {isError ? (
+              <div className="p-6 text-center text-sm text-muted-foreground">
+                {extractApiError(error, t('common.error'))}
+                <Button variant="outline" size="sm" className="ms-3" onClick={() => refetch()}>{t('common.retry')}</Button>
+              </div>
+            ) : isPending || !view ? (
+              <div className="space-y-2 p-2">
+                {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+              </div>
+            ) : view.groups.length === 0 ? (
+              <div className="p-10 text-center text-sm text-muted-foreground">
+                {kind === 'income' ? t('categoryOverview.emptyIncome') : t('categoryOverview.emptyExpense')}
+                {!filters.showAll && (
+                  <button type="button" className="ms-1 text-primary" onClick={() => setFilters({ ...filters, showAll: true })}>
+                    {t('categoryOverview.showAll')}
+                  </button>
+                )}
+              </div>
+            ) : (
+              view.groups.map(renderGroup)
+            )}
+          </div>
+        </div>
+      )}
+
+      <LimitDialog
+        target={limitEdit}
+        pending={limitMutation.isPending}
+        fmt={fmt}
+        onClose={() => setLimitEdit(null)}
+        onSave={(amount) => limitEdit && limitMutation.mutate({ scope: limitEdit.scope, id: limitEdit.id, amount })}
+      />
+      <OrganizeDialog
+        open={organizeOpen}
+        sections={organizeSections}
+        pending={orderMutation.isPending}
+        onClose={() => setOrganizeOpen(false)}
+        onSave={(result) => orderMutation.mutate(result)}
+      />
+      {management.dialogs}
     </div>
+  )
+}
+
+function Badge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+      {children}
+    </span>
+  )
+}
+
+function RowMenu({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={t('categoryOverview.actions')}>
+          <MoreVertical size={15} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">{children}</DropdownMenuContent>
+    </DropdownMenu>
   )
 }
