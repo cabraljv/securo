@@ -10,7 +10,9 @@ from app.models.account import Account
 from app.models.bank_connection import BankConnection
 from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
-from app.schemas.recurring_transaction import RecurringTransactionCreate, RecurringTransactionUpdate
+from app.schemas.recurring_transaction import (
+    CommitmentRead, RecurringTransactionCreate, RecurringTransactionUpdate,
+)
 from app.services.credit_card_service import apply_effective_date
 from app.services.fx_rate_service import stamp_primary_amount
 
@@ -111,6 +113,8 @@ async def update_recurring_transaction(
     for key, value in update_data.items():
         setattr(recurring, key, value)
 
+    if update_data.keys() & {"amount", "currency", "start_date"}:
+        await stamp_primary_amount(session, user_id, recurring, date_field="start_date")
     await session.commit()
     await session.refresh(recurring)
     return recurring
@@ -243,3 +247,43 @@ async def generate_pending(
 
     await session.commit()
     return count
+
+async def get_commitments(
+    session: AsyncSession, user_id: uuid.UUID, start: date, end: date,
+) -> list[CommitmentRead]:
+    schedules = await get_recurring_transactions(session, user_id)
+    result = await session.execute(
+        select(Transaction).where(
+            Transaction.user_id == user_id,
+            Transaction.date >= start,
+            Transaction.date < end,
+            Transaction.transfer_pair_id.is_(None),
+            or_(Transaction.source == "recurring", Transaction.total_installments > 1),
+        )
+    )
+    items = [
+        CommitmentRead(
+            transaction_id=tx.id, account_id=tx.account_id, category_id=tx.category_id,
+            description=tx.description, amount=tx.amount, amount_primary=tx.amount_primary,
+            currency=tx.currency, type=tx.type, date=tx.date, status=tx.status,
+            installment_number=tx.installment_number, total_installments=tx.total_installments,
+        )
+        for tx in result.scalars()
+    ]
+    for schedule in schedules:
+        if not schedule.is_active:
+            continue
+        dates = get_occurrences_in_range(
+            schedule.next_occurrence, schedule.frequency, schedule.end_date, start, end,
+            intended_day=schedule.day_of_month or schedule.start_date.day,
+        )
+        items.extend(
+            CommitmentRead(
+                recurring_id=schedule.id, account_id=schedule.account_id,
+                category_id=schedule.category_id, description=schedule.description,
+                amount=schedule.amount, amount_primary=schedule.amount_primary,
+                currency=schedule.currency, type=schedule.type, date=day, status="projected",
+            )
+            for day in dates
+        )
+    return sorted(items, key=lambda item: (item.date, item.description.casefold()))

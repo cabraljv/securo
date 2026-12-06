@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,6 +8,7 @@ from app.core.auth import current_active_user
 from app.core.database import get_async_session
 from app.models.user import User
 from app.schemas.recurring_transaction import (
+    CommitmentRead,
     RecurringTransactionCreate,
     RecurringTransactionRead,
     RecurringTransactionUpdate,
@@ -22,6 +24,18 @@ async def list_recurring_transactions(
     user: User = Depends(current_active_user),
 ):
     return await recurring_transaction_service.get_recurring_transactions(session, user.id)
+
+
+@router.get("/commitments", response_model=list[CommitmentRead])
+async def list_commitments(
+    start: date,
+    end: date,
+    session: AsyncSession = Depends(get_async_session),
+    user: User = Depends(current_active_user),
+):
+    if not 0 < (end - start).days <= 186:
+        raise HTTPException(status_code=422, detail="Expected a date range of up to six months")
+    return await recurring_transaction_service.get_commitments(session, user.id, start, end)
 
 
 @router.post("", response_model=RecurringTransactionRead, status_code=status.HTTP_201_CREATED)

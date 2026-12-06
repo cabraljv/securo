@@ -1,3 +1,5 @@
+import { CommitmentSchedule } from './commitment-schedule'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import React, { useState } from 'react'
 import { getAccountName } from '@/lib/account-utils'
 import { useTranslation } from 'react-i18next'
@@ -37,11 +39,10 @@ function SectionCard({ children }: { children: React.ReactNode }) {
   )
 }
 
-function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
+function SectionHeader({ title }: { title: string }) {
   return (
     <div className="px-4 sm:px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-2">
       <p className="text-sm font-semibold text-foreground">{title}</p>
-      {action}
     </div>
   )
 }
@@ -64,6 +65,7 @@ function RecurringTab() {
   const { user } = useAuth()
   const userCurrency = user?.preferences?.currency_display ?? 'USD'
   const queryClient = useQueryClient()
+  const [type, setType] = useState<'debit' | 'credit'>('debit')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<RecurringTransaction | null>(null)
 
@@ -130,30 +132,49 @@ function RecurringTab() {
     return map[f] ?? f
   }
 
+  const schedules = recurringList?.filter(item => item.type === type) ?? []
+  const editSchedule = (schedule: RecurringTransaction) => {
+    setEditing(schedule)
+    setDialogOpen(true)
+  }
+
   return (
     <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Tabs value={type} onValueChange={value => setType(value as 'debit' | 'credit')}>
+          <TabsList aria-label={t('recurring.type')}>
+            <TabsTrigger value="debit">{t('recurring.toPay')}</TabsTrigger>
+            <TabsTrigger value="credit">{t('recurring.toReceive')}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 h-8"
+            aria-label={t('recurring.generatePending')}
+            onClick={() => generateMutation.mutate()}
+            disabled={generateMutation.isPending}
+          >
+            <RefreshCw size={12} />
+            <span className="hidden sm:inline">{t('recurring.generatePending')}</span>
+          </Button>
+          <Button size="sm" className="gap-1.5 h-8" aria-label={t('recurring.add')} onClick={() => { setEditing(null); setDialogOpen(true) }}>
+            <Plus size={13} /> <span className="hidden sm:inline">{t('recurring.add')}</span>
+          </Button>
+        </div>
+      </div>
+      <CommitmentSchedule
+        type={type}
+        accounts={accountsList ?? []}
+        categories={categoriesList ?? []}
+        schedules={schedules}
+        currency={userCurrency}
+        onEdit={editSchedule}
+      />
       <SectionCard>
-        <SectionHeader
-          title={t('recurring.title')}
-          action={
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1.5 h-8"
-                onClick={() => generateMutation.mutate()}
-                disabled={generateMutation.isPending}
-              >
-                <RefreshCw size={12} />
-                <span className="hidden sm:inline">{t('recurring.generatePending')}</span>
-              </Button>
-              <Button size="sm" className="gap-1.5 h-8" onClick={() => { setEditing(null); setDialogOpen(true) }}>
-                <Plus size={13} /> <span className="hidden sm:inline">{t('recurring.add')}</span>
-              </Button>
-            </div>
-          }
-        />
-        {recurringList && recurringList.length > 0 ? (
+        <SectionHeader title={t('recurring.manage')} />
+        {schedules.length > 0 ? (
           <table className="w-full">
             <thead>
               <tr className="border-b border-border">
@@ -166,7 +187,7 @@ function RecurringTab() {
               </tr>
             </thead>
             <tbody>
-              {recurringList.map((rt) => (
+              {schedules.map((rt) => (
                 <tr key={rt.id} className="border-b border-border last:border-0 hover:bg-muted transition-colors">
                   <td className="py-3 pl-4 sm:pl-5 text-sm font-medium text-foreground">{rt.description}</td>
                   <td className={`py-3 text-xs sm:text-sm font-bold tabular-nums ${rt.type === 'credit' ? 'text-emerald-600' : 'text-rose-500'}`}>
@@ -202,12 +223,14 @@ function RecurringTab() {
                     <div className="flex items-center justify-end gap-1">
                       <button
                         className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors"
-                        onClick={() => { setEditing(rt); setDialogOpen(true) }}
+                        aria-label={t('recurring.edit')}
+                        onClick={() => editSchedule(rt)}
                       >
                         <Pencil size={13} />
                       </button>
                       <button
                         className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 hover:bg-rose-50 transition-colors"
+                        aria-label={t('common.delete')}
                         onClick={() => deleteMutation.mutate(rt.id)}
                         disabled={deleteMutation.isPending}
                       >
@@ -230,7 +253,8 @@ function RecurringTab() {
             <DialogTitle>{editing ? t('recurring.edit') : t('recurring.add')}</DialogTitle>
           </DialogHeader>
           <RecurringForm
-            key={editing?.id ?? 'new'}
+            key={editing?.id ?? type}
+            defaultType={type}
             recurring={editing}
             categories={categoriesList ?? []}
             accounts={accountsList ?? []}
@@ -252,6 +276,7 @@ function RecurringTab() {
 
 function RecurringForm({
   recurring,
+  defaultType,
   categories,
   accounts,
   onSave,
@@ -259,6 +284,7 @@ function RecurringForm({
   loading,
 }: {
   recurring: RecurringTransaction | null
+  defaultType: 'debit' | 'credit'
   categories: Category[]
   accounts: { id: string; name: string }[]
   onSave: (data: Partial<RecurringTransaction>) => void
@@ -276,7 +302,7 @@ function RecurringForm({
   const [description, setDescription] = useState(recurring?.description ?? '')
   const [amount, setAmount] = useState(recurring?.amount?.toString() ?? '')
   const [currency, setCurrency] = useState(recurring?.currency ?? userCurrency)
-  const [type, setType] = useState<'debit' | 'credit'>(recurring?.type ?? 'debit')
+  const [type, setType] = useState<'debit' | 'credit'>(recurring?.type ?? defaultType)
   const [frequency, setFrequency] = useState(recurring?.frequency ?? 'monthly')
   const [dayOfMonth, setDayOfMonth] = useState(recurring?.day_of_month?.toString() ?? '')
   const [startDate, setStartDate] = useState(recurring?.start_date ?? new Date().toISOString().split('T')[0])

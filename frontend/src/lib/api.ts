@@ -14,6 +14,7 @@ import type {
   Payee,
   PayeeSummary,
   RecurringTransaction,
+  Commitment,
   ProjectedTransaction,
   Budget,
   BudgetVsActual,
@@ -444,6 +445,10 @@ export const rules = {
 
 // Recurring Transactions
 export const recurring = {
+  commitments: async (start: string, end: string): Promise<Commitment[]> => {
+    const { data } = await api.get('/recurring-transactions/commitments', { params: { start, end } })
+    return data
+  },
   list: async (): Promise<RecurringTransaction[]> => {
     const { data } = await api.get('/recurring-transactions')
     return data
