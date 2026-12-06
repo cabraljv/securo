@@ -472,8 +472,10 @@ async def test_an_investment_withdrawal_is_a_source_in_the_money_map(scene):
     await scene["create"](60, "debit", scene["invest"])
     after = await _snapshot(scene)
 
-    assert after["composition"][("withdrawals", "Investments")] == 300
-    assert after["composition"][("investments", "Investments")] == 60
+    # Contributions and withdrawals of one category net out: 300 out, 60 in
+    # is 240 taken out, not 300 and 60 drawn on both sides.
+    assert after["composition"][("withdrawals", "Investments")] == 240
+    assert ("investments", "Investments") not in after["composition"]
     assert after["report"] == before["report"]
     assert after["income"] == before["income"]
     assert after["expenses"] == before["expenses"]
@@ -721,16 +723,49 @@ async def test_mirrored_legs_match_a_brute_force_count(seed):
 
 async def test_a_movement_in_one_account_only_still_counts(scene):
     """Same amount and category, but both in the same account: an
-    application and its redemption, not two legs of one movement."""
+    application and its redemption, not two legs of one movement. They net
+    out in the Money Map: the money went in and came back."""
     await scene["create"](500, "debit", scene["invest"])
-    await scene["create"](500, "credit", scene["invest"])
+    await scene["create"](800, "credit", scene["invest"])
     snap = await _snapshot(scene)
 
-    assert snap["composition"][("investments", "Investments")] == 500
-    assert snap["composition"][("withdrawals", "Investments")] == 500
+    assert ("investments", "Investments") not in snap["composition"]
+    assert snap["composition"][("withdrawals", "Investments")] == 300
 
 
 async def test_a_month_without_withdrawals_has_no_withdrawal_group(scene):
     snap = await _snapshot(scene)
 
     assert not [key for key in snap["composition"] if key[0] == "withdrawals"]
+
+
+async def test_a_refund_comes_off_its_spending_category(scene):
+    """A refund booked in the purchase's category (a cancelled booking) is
+    not income: it comes off that category's expenses, in the summary and
+    in the Money Map, so the category is not drawn as a source of money."""
+    before = await _snapshot(scene)
+    food = scene["food"]
+
+    await scene["create"](1000, "debit", food)
+    await scene["create"](300, "credit", food)
+    after = await _snapshot(scene)
+
+    assert after["report"][0] == before["report"][0]
+    assert _r(after["report"][1] - before["report"][1]) == 700
+    assert ("income", food.name) not in after["composition"]
+    assert after["composition"][("expenses", food.name)] == _r(
+        before["composition"].get(("expenses", food.name), 0) + 700
+    )
+
+
+def test_portfolio_series_reads_the_last_snapshot_on_or_before_a_day():
+    from datetime import date as _date
+    from decimal import Decimal as _D
+    from app.services.report_service import _PortfolioSeries
+
+    series = _PortfolioSeries([
+        ("w1", "Carteira", [(_date(2026, 1, 31), _D("100")), (_date(2026, 2, 28), _D("150"))]),
+    ])
+    assert series.at(_date(2026, 1, 1)) == [("w1", "Carteira", _D("0"))]
+    assert series.at(_date(2026, 2, 15)) == [("w1", "Carteira", _D("100"))]
+    assert series.at(_date(2026, 3, 1)) == [("w1", "Carteira", _D("150"))]

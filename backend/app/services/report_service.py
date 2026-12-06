@@ -47,6 +47,7 @@ from app.services.asset_service import (
     held_on,
 )
 from app.services.fx_rate_service import convert
+from app.services.investment_classes import is_investment
 from app.schemas.report import (
     CategoryTrendItem,
     ReportBreakdown,
@@ -147,6 +148,7 @@ async def _net_worth_at(
     accounts: Optional[list[Account]] = None,
     assets: Optional[tuple[list[Asset], dict[str, list[tuple[date, float]]]]] = None,
     balances: Optional[dict[tuple[uuid.UUID, date], float]] = None,
+    portfolio: Optional["_PortfolioSeries"] = None,
 ) -> ReportDataPoint:
     """Compute a single net worth snapshot at a given date, converted to primary currency.
 
@@ -250,6 +252,9 @@ async def _net_worth_at(
     # exactly the way the wallet rollup does.
     assets_sum = Decimal("0")
     for asset in report_assets:
+        # Investment holdings come from the Investimentos snapshots below.
+        if portfolio is not None and is_investment(asset):
+            continue
         # The preloaded list was selected with held_on(since): re-apply it for
         # this cutoff.
         if asset.sell_date is not None and asset.sell_date <= cutoff:
@@ -270,6 +275,19 @@ async def _net_worth_at(
                 group="assets",
             ))
 
+    if portfolio is not None:
+        for key, label, value in portfolio.at(cutoff):
+            if value <= 0:
+                continue
+            assets_sum += value
+            composition.append(ReportCompositionItem(
+                key=key,
+                label=label,
+                value=round(float(value), 2),
+                color=_ASSET_TYPE_COLORS["investment"],
+                group="assets",
+            ))
+
     assets_total = float(assets_sum.quantize(Decimal("0.01")))
     net_worth = accounts_total + assets_total - liabilities_total
 
@@ -283,6 +301,88 @@ async def _net_worth_at(
         },
         composition=composition,
     )
+
+
+class _PortfolioSeries:
+    """The Investimentos page's market value per wallet, by day.
+
+    The net worth report reads its investments from the same
+    ``portfolio_snapshots`` the Investimentos tab charts, so the two always
+    agree: the asset-by-asset replay double counted holdings that a sync
+    closed and an imported history replaced, and dropped archived history
+    holdings the snapshots still value.
+    """
+
+    def __init__(self, series: list[tuple[str, str, list[tuple[date, Decimal]]]]):
+        self._series = [(key, label, [d for d, _ in rows], rows) for key, label, rows in series]
+
+    def at(self, cutoff: date) -> list[tuple[str, str, Decimal]]:
+        out = []
+        for key, label, days, rows in self._series:
+            i = bisect_right(days, cutoff)
+            out.append((key, label, rows[i - 1][1] if i else Decimal("0")))
+        return out
+
+
+async def _load_portfolio_series(
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    currency: str,
+    asset_group_ids: Optional[list[uuid.UUID]],
+) -> Optional[_PortfolioSeries]:
+    """Snapshot series per wallet (plus the holdings outside any wallet).
+
+    None when the snapshots do not cover ``currency``; the report then values
+    every holding itself, as before.
+    """
+    from app.models.asset_group import AssetGroup
+    from app.models.portfolio_snapshot import TOTAL_SCOPE, PortfolioSnapshot
+    from app.services import investments_service, portfolio_snapshot_service
+
+    if currency not in portfolio_snapshot_service.SNAPSHOT_CURRENCIES:
+        return None
+    await investments_service.ensure_fresh(session, workspace_id)
+    rows = (
+        await session.execute(
+            select(PortfolioSnapshot.scope, PortfolioSnapshot.date, PortfolioSnapshot.market_value)
+            .where(
+                PortfolioSnapshot.workspace_id == workspace_id,
+                PortfolioSnapshot.currency == currency,
+            )
+            .order_by(PortfolioSnapshot.date)
+        )
+    ).all()
+    by_scope: dict[str, list[tuple[date, Decimal]]] = {}
+    for scope, day, value in rows:
+        by_scope.setdefault(scope, []).append((day, Decimal(value)))
+    if TOTAL_SCOPE not in by_scope:
+        return None
+    groups = {
+        str(g.id): g.name
+        for g in (
+            await session.execute(select(AssetGroup).where(AssetGroup.workspace_id == workspace_id))
+        ).scalars()
+    }
+    wanted = (
+        {str(g) for g in asset_group_ids} if asset_group_ids is not None else set(groups)
+    )
+    series = [
+        (scope, groups.get(scope, scope), by_scope[scope])
+        for scope in sorted(wanted, key=lambda s: groups.get(s, s))
+        if scope in by_scope
+    ]
+    if asset_group_ids is None:
+        # Holdings outside any wallet: the total minus the wallets, day by day.
+        days = sorted({d for _, _, rows in series for d, _ in rows} | {d for d, _ in by_scope[TOTAL_SCOPE]})
+        parts = _PortfolioSeries([*series, (TOTAL_SCOPE, "", by_scope[TOTAL_SCOPE])])
+        rest = []
+        for day in days:
+            values = parts.at(day)
+            total = values[-1][2]
+            rest.append((day, total - sum((v for _, _, v in values[:-1]), Decimal("0"))))
+        if any(abs(v) >= Decimal("0.01") for _, v in rest):
+            series.append(("ungrouped", "Outros investimentos", rest))
+    return _PortfolioSeries(series)
 
 
 def _format_date_label(d: date, interval: str) -> str:
@@ -421,13 +521,18 @@ async def get_net_worth_report(
     balances = await _account_balances_at(
         session, accounts, sorted({*points, start, app_today()}),
     )
+    # Under a collection only its wallets count, as for the assets above.
+    portfolio = await _load_portfolio_series(
+        session, workspace_id, primary_currency,
+        (asset_group_ids or []) if account_ids is not None else None,
+    )
 
     # Compute snapshot at each date point
     trend: list[ReportDataPoint] = []
     for point in points:
         dp = await _net_worth_at(
             session, workspace_id, point, primary_currency, account_ids, asset_group_ids,
-            accounts=accounts, assets=assets, balances=balances,
+            accounts=accounts, assets=assets, balances=balances, portfolio=portfolio,
         )
         dp.date = _format_date_label(point, interval)
         dp.change = round(dp.value - trend[-1].value, 2) if trend else None
@@ -446,7 +551,7 @@ async def get_net_worth_report(
     else:
         baseline = await _net_worth_at(
             session, workspace_id, start, primary_currency, account_ids, asset_group_ids,
-            accounts=accounts, assets=assets, balances=balances,
+            accounts=accounts, assets=assets, balances=balances, portfolio=portfolio,
         )
     previous = baseline if trend else current
 
@@ -687,6 +792,49 @@ def _max_leg_pairs(
     return pairs
 
 
+def _net_refunds(rows, skip=frozenset()):
+    """Fold the credits of a spending category into its expenses.
+
+    A refund (an Airbnb booking cancelled, a returned purchase) lands as a
+    credit in the purchase's category. Counted as income it inflated both
+    sides of the report and the Money Map drew "Viagens" or "Compras" as a
+    source of money. A category whose debits in the window outweigh its
+    credits is a spending category: its credits come off its expenses, in
+    the period they were booked. Uncategorized rows stay as they are.
+    Rows are (period, category id, name, color, type, amount). Returns the
+    rows and the amount folded per period.
+    """
+    totals: dict = {}
+    for _period, cat_id, _name, _color, txn_type, amount in rows:
+        if cat_id is None or cat_id in skip:
+            continue
+        credit, debit = totals.get(cat_id, (Decimal(0), Decimal(0)))
+        if txn_type == "credit":
+            credit += abs(Decimal(amount or 0))
+        else:
+            debit += abs(Decimal(amount or 0))
+        totals[cat_id] = (credit, debit)
+    spending = {cat for cat, (credit, debit) in totals.items() if debit > 0 and debit >= credit}
+    if not spending:
+        return [(*row[:5], abs(Decimal(row[5] or 0))) for row in rows], {}
+    folded: dict[str, float] = {}
+    merged: dict[tuple, Decimal] = {}
+    order: list[tuple] = []
+    for period, cat_id, name, color, txn_type, amount in rows:
+        # Sizes, whatever sign the rows were stored with; a folded refund is
+        # the one negative expense.
+        amount = abs(Decimal(amount or 0))
+        if cat_id in spending and txn_type == "credit":
+            folded[period] = folded.get(period, 0.0) + float(amount)
+            txn_type, amount = "debit", -amount
+        key = (period, cat_id, name, color, txn_type)
+        if key not in merged:
+            merged[key] = Decimal(0)
+            order.append(key)
+        merged[key] += amount
+    return [(*key, merged[key]) for key in order], folded
+
+
 class _ForecastEntry(NamedTuple):
     """One row the income-expenses forecast adds, in the viewer's currency.
 
@@ -893,6 +1041,20 @@ async def get_income_expenses_report(
         data_map[period] = (
             max(0.0, existing_income - off_income),
             max(0.0, existing_expenses - off_expenses),
+        )
+
+    # Refunds come off their spending category instead of counting as income
+    # (_net_refunds). Categories a split or a reimbursement already nets are
+    # left to those offsets.
+    netted_skip = {cat for _p, cat, _t, _o in owner_offsets} | {
+        part.category_id for part in reimbursement_offsets
+    }
+    cat_trend_rows, refunds_by_period = _net_refunds(cat_trend_rows, skip=netted_skip)
+    for period, refunded in refunds_by_period.items():
+        existing_income, existing_expenses = data_map.get(period, (0.0, 0.0))
+        data_map[period] = (
+            max(0.0, existing_income - refunded),
+            existing_expenses - refunded,
         )
 
     # Layer in the viewer's share from group splits — concert tickets
@@ -1200,6 +1362,18 @@ async def get_income_expenses_report(
             continue
         entry = moves.setdefault((cat_id, group), [cat_name, cat_color, 0.0])
         entry[2] += abs(float(total_amount or 0))
+    # Net each category's contributions against its withdrawals: moving a
+    # balance out of a daily-liquidity CDB and back into another is not new
+    # money set aside, and drawing both legs inflated the two sides of the
+    # Money Map (and invented a deficit to balance them).
+    for cat_id in {cat for cat, _ in moves}:
+        contributed = moves.get((cat_id, "investments"))
+        withdrawn = moves.get((cat_id, "withdrawals"))
+        if contributed is None or withdrawn is None:
+            continue
+        net = contributed[2] - withdrawn[2]
+        contributed[2] = max(net, 0.0)
+        withdrawn[2] = max(-net, 0.0)
     for (cat_id, group), (cat_name, cat_color, amount) in moves.items():
         if round(amount, 2) <= 0:
             continue
@@ -1216,8 +1390,8 @@ async def get_income_expenses_report(
     cat_trend_map: dict[tuple[str, str], dict] = {}
     for row in cat_trend_rows:
         period_label, cat_id, cat_name, cat_color, txn_type, total_amount = row
-        amount = abs(float(total_amount or 0))
-        if amount <= 0:
+        amount = float(total_amount or 0)
+        if amount == 0:
             continue
         cat_key = str(cat_id) if cat_id else "uncategorized"
         group = "income" if txn_type == "credit" else "expenses"
