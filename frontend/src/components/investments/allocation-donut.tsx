@@ -42,7 +42,7 @@ export function AllocationDonut({ query, fmt, locale }: Props) {
     })
   }
   return (
-    <div className="bg-card rounded-xl border border-border p-4">
+    <div className="bg-card min-w-0 rounded-xl border border-border p-4">
       <div className="mb-3 flex items-center gap-2">
         <h2 className="text-sm font-semibold text-foreground">{t('investments.allocation.title')}</h2>
         <div className="ms-auto flex rounded-lg bg-muted p-0.5 text-xs">
@@ -66,8 +66,8 @@ export function AllocationDonut({ query, fmt, locale }: Props) {
       ) : slices.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted-foreground">{t('investments.empty')}</p>
       ) : (
-        <div className="grid items-center gap-4 sm:grid-cols-[200px_1fr]">
-          <div className="relative mx-auto h-[200px] w-[200px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
+          <div className="relative mx-auto aspect-square w-full max-w-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -95,10 +95,10 @@ export function AllocationDonut({ query, fmt, locale }: Props) {
           </div>
           <ul className="space-y-1.5 text-sm">
             {slices.map((s) => (
-              <li key={s.key} className="flex items-center gap-2">
+              <li key={s.key} className="flex min-w-0 items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
-                <span className="truncate text-foreground">{s.name}</span>
-                <span className="ms-auto tabular-nums text-muted-foreground">{fmt(s.value)}</span>
+                <span className="min-w-0 truncate text-foreground">{s.name}</span>
+                <span className="ms-auto shrink-0 tabular-nums text-muted-foreground">{fmt(s.value)}</span>
                 <span className="w-14 text-end tabular-nums font-medium text-foreground">{formatPct(s.weight, locale, false)}</span>
               </li>
             ))}
