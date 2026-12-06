@@ -1378,7 +1378,7 @@ export default function DashboardPage() {
               {!balanceHistoryLoading && lastCurrentPoint && (
                 <div className="text-end">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">{t('dashboard.balancePeriodVariation')}</p>
-                  <span className={`text-lg font-bold tabular-nums ${monthVariation >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+                  <span className={`whitespace-nowrap text-lg font-bold tabular-nums ${monthVariation >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
                     {mask(ltrAmount(`${monthVariation > 0 ? '+' : ''}${formatCurrency(monthVariation, userCurrency, locale)}`))}
                   </span>
                 </div>

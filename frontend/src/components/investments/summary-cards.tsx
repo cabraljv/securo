@@ -40,9 +40,9 @@ export function SummaryCards({ summary, fmt, locale }: Props) {
   return (
     <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
       {cards.map((card) => (
-        <div key={card.key} className="bg-card rounded-xl border border-border p-4 last:col-span-2 lg:last:col-span-1">
+        <div key={card.key} className="bg-card min-w-0 rounded-xl border border-border p-3 sm:p-4 last:col-span-2 lg:last:col-span-1">
           <p className="text-xs text-muted-foreground">{t(`investments.cards.${card.key}`)}</p>
-          <p className={cn('mt-1 text-xl font-semibold tabular-nums text-foreground', card.tone)}>{card.value}</p>
+          <p className={cn('mt-1 whitespace-nowrap text-[clamp(0.95rem,4.2vw,1.25rem)] font-semibold tabular-nums text-foreground', card.tone)}>{card.value}</p>
           {card.sub && <p className={cn('mt-0.5 text-xs tabular-nums text-muted-foreground', card.key === 'capitalGain' && card.tone)}>{card.sub}</p>}
         </div>
       ))}
