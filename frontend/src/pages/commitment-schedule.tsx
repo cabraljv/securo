@@ -281,3 +281,5 @@ function DialogDay({ date, day, count, today, children }: {
     </Popover>
   )
 }
+
+export default CommitmentSchedule
