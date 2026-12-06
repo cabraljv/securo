@@ -137,6 +137,24 @@ def asset_class(asset: Asset) -> str:
     return "other"
 
 
+# A synced Tesouro Direto bond is named after its title and maturity year
+# ("Tesouro IPCA+ 2029", "Tesouro Selic 2028"); the year is dropped to get the
+# title the official CSV uses.
+_TESOURO_NAME = re.compile(r"^\s*(tesouro\s.+?)\s+(\d{4})\s*$", re.IGNORECASE)
+
+
+def _tesouro_symbol(asset: Asset) -> Optional[str]:
+    """The ``TD:`` symbol of a synced Tesouro Direto holding, from its name and maturity."""
+    from app.providers.tesouro_direto import tesouro_symbol_for
+
+    match = _TESOURO_NAME.match(asset.name or "")
+    if match is None or asset.maturity_date is None:
+        return None
+    if int(match.group(2)) != asset.maturity_date.year:
+        return None
+    return tesouro_symbol_for(match.group(1), asset.maturity_date).upper()
+
+
 def market_symbol(asset: Asset) -> Optional[str]:
     """The symbol whose daily closes value this holding, if it has one.
 
@@ -149,6 +167,8 @@ def market_symbol(asset: Asset) -> Optional[str]:
         return asset.ticker.upper()
     if asset.currency != "BRL":
         return None
+    if asset_class(asset) == "treasury":
+        return _tesouro_symbol(asset)
     if asset_class(asset) not in ("stocks_br", "fiis", "etfs", "bdrs"):
         return None
     code = _b3_code(asset)

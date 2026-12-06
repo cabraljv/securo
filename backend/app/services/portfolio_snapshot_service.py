@@ -343,8 +343,48 @@ async def _load(session: AsyncSession, workspace_id: uuid.UUID):
     return assets, trades, values, incomes
 
 
-def _uses_ledger(asset: Asset, trades: list[AssetTransaction]) -> bool:
-    return asset.connection_id is None and any(t.kind in ("buy", "sell") for t in trades)
+def _ledger_position(trades: list[AssetTransaction]) -> tuple[Decimal, Decimal]:
+    """Units the ledger ends on, and the largest lot it moved (for a tolerance)."""
+    ordered = sorted(
+        trades,
+        key=lambda t: (t.date, 0 if t.kind == "split" else 1, t.created_at.timestamp() if t.created_at else 0.0),
+    )
+    qty = ZERO
+    largest = ZERO
+    for tx in ordered:
+        q = _d(tx.quantity)
+        largest = max(largest, q)
+        if tx.kind == "buy":
+            qty += q
+        elif tx.kind == "sell":
+            qty -= min(q, qty)
+        elif tx.kind == "split" and tx.old_units and tx.new_units:
+            qty = asset_service.split_units(
+                qty, tx.old_units, tx.new_units, legacy_precision=bool(tx.legacy_quantity_precision)
+            )
+    return qty, largest
+
+
+def uses_ledger(asset: Asset, trades: list[AssetTransaction]) -> bool:
+    """Whether the holding's history comes from its trades rather than its valuations.
+
+    A holding entered by hand with buys and sells always does. A synced one
+    (its value comes from the provider) does too once its ledger, typically
+    imported from another tracker, adds up to the position the provider
+    reports (none once the position is closed): the trades then date every
+    buy and sell exactly, back before the connection existed, where the
+    provider's valuations only start on the first sync.
+    """
+    if not any(t.kind in ("buy", "sell") for t in trades):
+        return False
+    if asset.connection_id is None:
+        return True
+    if asset.units is None:
+        return False
+    qty, largest = _ledger_position(trades)
+    target = ZERO if asset.sell_date is not None else _d(asset.units)
+    tolerance = max(Decimal("0.0001"), largest * Decimal("0.000001"))
+    return abs(qty - target) <= tolerance
 
 
 async def compute(
@@ -369,7 +409,7 @@ async def compute(
         scope = str(asset.group_id) if asset.group_id else None
         holding = HoldingDays(asset=asset, scope=scope or "")
         asset_trades = trades.get(asset.id, [])
-        if _uses_ledger(asset, asset_trades):
+        if uses_ledger(asset, asset_trades):
             stored = StepSeries(
                 [(v.date, _d(v.price)) for v in values.get(asset.id, []) if v.price]
             )
