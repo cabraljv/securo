@@ -73,6 +73,8 @@ AUTHORED_TABLES = (
     "payee_mapping",
     "recurring_transactions",
     "rules",
+    "spending_limits",
+    "tags",
     "transaction_attachments",
     "transactions",
 )

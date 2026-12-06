@@ -19,7 +19,7 @@ from app.core.app_clock import app_today
 from app.models.tag import Tag
 from app.models.transaction import Transaction
 from app.schemas.tag import TagCreate, TagOverview, TagOverviewRow, TagUpdate
-from app.services._query_filters import counts_as_user_pnl, reporting_date_col
+from app.services._query_filters import counts_as_user_pnl_row, reporting_date_col
 from app.services.admin_service import get_credit_card_accounting_mode
 from app.services.budget_service import _primary_currency
 from app.services.transaction_service import (
@@ -128,7 +128,8 @@ async def get_tag_overview(
         report_date < month_end,
         report_date <= app_today(),
         Transaction.status.in_(("posted", "pending")),
-        counts_as_user_pnl(Transaction.category_id),
+        # A tag marks the whole row, so a split row counts when any part does
+        counts_as_user_pnl_row(),
     ]
     if account_ids:
         filters.append(Transaction.account_id.in_(account_ids))

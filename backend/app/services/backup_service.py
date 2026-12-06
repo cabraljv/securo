@@ -32,6 +32,8 @@ from app.models.asset_group import AssetGroup
 from app.models.asset_transaction import AssetTransaction
 from app.models.asset_value import AssetValue
 from app.models.budget import Budget
+from app.models.spending_limit import SpendingLimit
+from app.models.tag import Tag
 from app.models.category import Category
 from app.models.category_group import CategoryGroup
 from app.models.collection import Collection, collection_accounts, collection_asset_groups
@@ -154,6 +156,8 @@ RESTORE_ORDER: list[str] = [
     "rules",
     "reconciliation_rules",
     "budgets",
+    "spending_limits",
+    "tags",
     "recurring_transactions",
     "recurring_transaction_category_lines",
     "import_logs",
@@ -202,6 +206,9 @@ MODEL_SPECS: dict[str, EntitySpec] = {
     "rules": EntitySpec("rules", Rule),
     "reconciliation_rules": EntitySpec("reconciliation_rules", ReconciliationRule),
     "budgets": EntitySpec("budgets", Budget),
+    # Fork: limits of groups and of the month, and tag colours/icons
+    "spending_limits": EntitySpec("spending_limits", SpendingLimit),
+    "tags": EntitySpec("tags", Tag),
     "recurring_transactions": EntitySpec("recurring_transactions", RecurringTransaction),
     "recurring_transaction_category_lines": EntitySpec(
         "recurring_transaction_category_lines", RecurringTransactionCategoryLine
@@ -288,6 +295,8 @@ CONFIG_NAMES = [
     "rules",
     "reconciliation_rules",
     "budgets",
+    "spending_limits",
+    "tags",
     "recurring_transactions",
     "recurring_transaction_category_lines",
     "products",
@@ -312,6 +321,8 @@ DATA_NAMES = [
     "collection_accounts",
     "collection_asset_groups",
     "budgets",
+    "spending_limits",
+    "tags",
     "recurring_transactions",
     "recurring_transaction_category_lines",
     "import_logs",
@@ -1689,6 +1700,8 @@ async def _clear_workspace_entities(
         "goals",
         "assets",
         "collections",
+        "tags",
+        "spending_limits",
         "budgets",
         "recurring_transaction_category_lines",
         "recurring_transactions",

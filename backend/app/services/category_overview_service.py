@@ -76,20 +76,7 @@ async def _net_by_category(
     accounting_mode = await get_credit_card_accounting_mode(session)
     report_date = reporting_date_col(accounting_mode)
 
-    filters = [
-        Transaction.workspace_id == workspace_id,
-        report_date >= month_start,
-        report_date < month_end,
-        report_date <= app_today(),
-        line_category_id().isnot(None),
-        # Pending charges count, as on Visor: money already committed
-        Transaction.status.in_(("posted", "pending")),
-        counts_as_user_pnl(line_category_id()),
-    ]
-    if account_ids:
-        filters.append(Transaction.account_id.in_(account_ids))
-
-    result = await session.execute(
+    stmt = (
         with_category_lines(
             select(
                 line_category_id(),
@@ -102,9 +89,21 @@ async def _net_by_category(
                 ),
             ).select_from(Transaction)
         )
-        .where(*filters)
+        .where(
+            Transaction.workspace_id == workspace_id,
+            report_date >= month_start,
+            report_date < month_end,
+            report_date <= app_today(),
+            line_category_id().isnot(None),
+            # Pending charges count, as on Visor: money already committed
+            Transaction.status.in_(("posted", "pending")),
+            counts_as_user_pnl(line_category_id()),
+        )
         .group_by(line_category_id())
     )
+    if account_ids:
+        stmt = stmt.where(Transaction.account_id.in_(account_ids))
+    result = await session.execute(stmt)
     net: dict[str, Decimal] = {str(cat): total or Decimal("0") for cat, total in result.all()}
 
     # Only the user's share of their own splits counts. The offset cannot be
