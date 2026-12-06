@@ -121,6 +121,59 @@ async def yahoo_history(symbol: str, start: date, end: date) -> SymbolHistory:
         raise MarketHistoryError(f"Yahoo Finance history failed for {symbol}: {exc}") from exc
 
 
+# Fields of Yahoo's quote summary the asset page shows. Numbers stay as Yahoo
+# sends them: ratios as fractions (0.12 is 12%), except where noted on the page.
+FUNDAMENTAL_FIELDS = (
+    "longName", "shortName", "quoteType", "sector", "industry", "category", "fundFamily", "country",
+    "marketCap", "enterpriseValue", "totalAssets", "volume", "averageVolume", "sharesOutstanding",
+    "trailingPE", "forwardPE", "priceToBook", "priceToSalesTrailing12Months", "enterpriseToEbitda",
+    "bookValue", "trailingEps", "forwardEps",
+    "returnOnEquity", "returnOnAssets", "profitMargins", "grossMargins", "operatingMargins", "ebitdaMargins",
+    "revenueGrowth", "earningsGrowth", "debtToEquity", "currentRatio", "totalRevenue", "netIncomeToCommon",
+    "dividendYield", "trailingAnnualDividendYield", "trailingAnnualDividendRate", "dividendRate",
+    "payoutRatio", "fiveYearAvgDividendYield",
+    "beta", "beta3Year", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "fiftyDayAverage", "twoHundredDayAverage",
+    "netExpenseRatio", "annualReportExpenseRatio", "ytdReturn", "threeYearAverageReturn", "fiveYearAverageReturn",
+    "circulatingSupply", "maxSupply", "volume24Hr", "currency", "longBusinessSummary",
+)
+_SUMMARY_CHARS = 700
+
+
+def _yahoo_fundamentals_sync(symbol: str) -> dict:
+    import yfinance as yf
+
+    info = yf.Ticker(symbol).info or {}
+    out: dict = {}
+    for key in FUNDAMENTAL_FIELDS:
+        value = info.get(key)
+        if value is None or isinstance(value, bool):
+            continue
+        if isinstance(value, (int, float)):
+            number = float(value)
+            if number != number or number in (float("inf"), float("-inf")):
+                continue
+            out[key] = number
+        elif isinstance(value, str) and value.strip():
+            text = value.strip()
+            out[key] = text[:_SUMMARY_CHARS] if key == "longBusinessSummary" else text[:120]
+    return out
+
+
+async def yahoo_fundamentals(symbol: str) -> dict:
+    """Valuation, profitability and size figures of a Yahoo symbol (empty when unknown)."""
+    if await market_data_guard.cooling_down():
+        raise MarketHistoryError("Yahoo Finance asked us to back off")
+    if not await market_data_guard.take_call_slot():
+        raise MarketHistoryError("No Yahoo Finance call slot free right now")
+    try:
+        return await asyncio.to_thread(_yahoo_fundamentals_sync, symbol)
+    except Exception as exc:  # noqa: BLE001 - network or upstream drift
+        text = str(exc).lower()
+        if "rate" in text and "limit" in text or "429" in text:
+            await market_data_guard.start_cooldown()
+        raise MarketHistoryError(f"Yahoo Finance fundamentals failed for {symbol}: {exc}") from exc
+
+
 # SGS series numbers
 SGS_SERIES = {"CDI": 12, "SELIC": 11, "IPCA": 433, "USDBRL": 1}
 

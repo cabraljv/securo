@@ -5453,6 +5453,145 @@
       "unitPrice": "Preço unitário",
       "amount": "Valor",
       "automatic": "automático"
+    },
+    "asset": {
+      "back": "Voltar para a carteira",
+      "closed": "Encerrado",
+      "maturity": "Vence em {{date}}",
+      "priceDate": "Preço em {{date}}",
+      "noHistory": "Ainda não há histórico para este ativo.",
+      "kpi": {
+        "position": "Posição",
+        "units": "{{n}} unidades",
+        "weight": "{{pct}} da carteira",
+        "invested": "Investido",
+        "average": "Preço médio {{price}}",
+        "totalBought": "Total comprado {{value}}",
+        "result": "Resultado",
+        "realized": "Realizado {{value}}",
+        "totalReturn": "Retorno total",
+        "totalReturnHint": "Resultado mais proventos recebidos, sobre tudo o que foi comprado",
+        "since": "Desde {{date}} · {{n}} d"
+      },
+      "chart": {
+        "price": "Cotação",
+        "position": "Posição",
+        "average": "Preço médio",
+        "series": {
+          "close": "Fechamento",
+          "buy": "Compra",
+          "sell": "Venda",
+          "value": "Valor",
+          "invested": "Investido"
+        }
+      },
+      "returns": {
+        "title": "Rentabilidade da cotação",
+        "none": "Ainda não há histórico de preços suficiente.",
+        "hint": "Só a variação do preço, sem proventos.",
+        "since_first_trade": "Desde a 1ª compra",
+        "ytd": "No ano",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Risco (12 meses)",
+        "volatility": "Volatilidade (anualizada)",
+        "drawdown": "Queda máxima",
+        "high": "Máxima 52 semanas",
+        "low": "Mínima 52 semanas"
+      },
+      "dividends": {
+        "title": "Proventos e dividend yield",
+        "dy12m": "DY (12m)",
+        "dyHint": "Proventos por cota nos últimos 12 meses sobre a cotação atual",
+        "perShare12m": "Por cota (12m)",
+        "yieldOnCost": "Yield on cost (12m)",
+        "yieldOnCostHint": "Proventos recebidos em 12 meses sobre o valor investido",
+        "received12m": "Recebido (12m)",
+        "receivedTotal": "Recebido (total)",
+        "upcoming": "A receber",
+        "none": "Nenhum provento registrado para este ativo.",
+        "byYear": "Por cota por ano",
+        "yield": "Yield",
+        "perShare": "Por cota",
+        "net": "Líquido"
+      },
+      "fundamentals": {
+        "title": "Indicadores",
+        "asOf": "Atualizado em {{date}}",
+        "none": "Não há indicadores para este ativo.",
+        "pending": "Os indicadores chegam na próxima atualização diária de mercado.",
+        "about": "Sobre",
+        "source": "Fonte: Yahoo Finance, atualizado uma vez por dia.",
+        "sections": {
+          "valuation": "Valuation",
+          "profitability": "Rentabilidade",
+          "dividends": "Dividendos",
+          "health": "Saúde financeira",
+          "fund": "Fundo",
+          "market": "Mercado"
+        },
+        "fields": {
+          "trailingPE": "P/L",
+          "forwardPE": "P/L projetado",
+          "priceToBook": "P/VP",
+          "priceToSalesTrailing12Months": "P/Receita",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "VPA",
+          "trailingEps": "LPA",
+          "forwardEps": "LPA projetado",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Margem bruta",
+          "operatingMargins": "Margem operacional",
+          "ebitdaMargins": "Margem EBITDA",
+          "profitMargins": "Margem líquida",
+          "revenueGrowth": "Crescimento da receita",
+          "earningsGrowth": "Crescimento do lucro",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (média 5a)",
+          "trailingAnnualDividendRate": "Dividendos por ação (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Dívida / patrimônio",
+          "currentRatio": "Liquidez corrente",
+          "totalRevenue": "Receita",
+          "netIncomeToCommon": "Lucro líquido",
+          "netExpenseRatio": "Taxa de administração",
+          "totalAssets": "Patrimônio líquido",
+          "ytdReturn": "Retorno no ano",
+          "threeYearAverageReturn": "Retorno (média 3a)",
+          "fiveYearAverageReturn": "Retorno (média 5a)",
+          "marketCap": "Valor de mercado",
+          "enterpriseValue": "Valor da firma",
+          "beta": "Beta",
+          "beta3Year": "Beta (3a)",
+          "fiftyTwoWeekHigh": "Máxima 52 semanas",
+          "fiftyTwoWeekLow": "Mínima 52 semanas",
+          "fiftyDayAverage": "Média 50 dias",
+          "twoHundredDayAverage": "Média 200 dias",
+          "averageVolume": "Volume médio",
+          "sharesOutstanding": "Ações em circulação",
+          "circulatingSupply": "Oferta circulante",
+          "maxSupply": "Oferta máxima",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Negociações ({{n}})",
+        "price": "Preço",
+        "total": "Total",
+        "notes": "Observações"
+      },
+      "ranges": {
+        "all": "Tudo",
+        "6m": "6M",
+        "1y": "1A",
+        "2y": "2A",
+        "5y": "5A"
+      }
     }
   }
 }

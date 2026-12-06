@@ -23,7 +23,7 @@ from app.models.budget import Budget
 from app.models.spending_limit import SpendingLimit
 from app.models.tag import Tag
 from app.models.asset_income import AssetIncome
-from app.models.market_data import IndexValue, MarketDividend, MarketPrice
+from app.models.market_data import IndexValue, MarketDividend, MarketFundamentals, MarketPrice
 from app.models.portfolio_snapshot import PortfolioSnapshot
 from app.models.import_log import ImportLog
 from app.models.asset import Asset
@@ -106,6 +106,7 @@ __all__ = [
     "AssetIncome",
     "IndexValue",
     "MarketDividend",
+    "MarketFundamentals",
     "MarketPrice",
     "PortfolioSnapshot",
     "Tag",

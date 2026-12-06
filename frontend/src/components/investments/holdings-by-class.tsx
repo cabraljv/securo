@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router-dom'
 import { RefreshCw } from 'lucide-react'
 import { investments as investmentsApi, type InvestmentsQuery } from '@/lib/api'
 import { formatCurrency, formatUnits } from '@/lib/format'
@@ -16,6 +17,7 @@ interface Props {
 
 export function HoldingsByClass({ query, fmt, mask, locale }: Props) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { data, isPending } = useQuery({
     queryKey: ['investments', 'holdings', query.currency, query.group_id ?? null],
     queryFn: () => investmentsApi.holdings(query),
@@ -57,7 +59,11 @@ export function HoldingsByClass({ query, fmt, mask, locale }: Props) {
               </thead>
               <tbody>
                 {cls.holdings.map((h) => (
-                  <tr key={h.asset_id} className="border-t border-border/60 hover:bg-muted/40">
+                  <tr
+                    key={h.asset_id}
+                    className="cursor-pointer border-t border-border/60 hover:bg-muted/40"
+                    onClick={() => navigate(`/investments/assets/${h.asset_id}`)}
+                  >
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2 min-w-0">
                         {h.logo_url ? (
@@ -68,7 +74,13 @@ export function HoldingsByClass({ query, fmt, mask, locale }: Props) {
                           </span>
                         )}
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-foreground">{h.ticker ?? h.name}</p>
+                          <Link
+                            to={`/investments/assets/${h.asset_id}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="block truncate font-medium text-foreground hover:underline"
+                          >
+                            {h.ticker ?? h.name}
+                          </Link>
                           {h.ticker && h.ticker !== h.name && <p className="truncate text-xs text-muted-foreground">{h.name}</p>}
                         </div>
                         {h.synced && (

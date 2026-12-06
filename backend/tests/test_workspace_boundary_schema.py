@@ -23,6 +23,7 @@ GLOBAL: dict[str, str] = {
     "app_settings": "instance-wide settings, written by admins",
     "fx_rates": "exchange rates are public facts, shared by every workspace (ADR 0008)",
     "market_prices": "daily closes of public market symbols, shared by every workspace that holds them (fork, investments tab)",
+    "market_fundamentals": "valuation and profitability figures of public market symbols, shared by every workspace that holds them (fork, asset page)",
     "market_dividends": "dividends public market symbols announced, shared by every workspace (fork, investments tab)",
     "index_values": "public index and exchange-rate series (CDI, IPCA, Ibovespa, PTAX), shared by every workspace (fork, investments tab)",
     "plugin_logos": "images from a public plugin release, kept per commit and shared by every workspace that runs it",

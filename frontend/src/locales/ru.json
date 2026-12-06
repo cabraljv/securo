@@ -5518,6 +5518,145 @@
       "unitPrice": "Цена за единицу",
       "amount": "Сумма",
       "automatic": "автоматически"
+    },
+    "asset": {
+      "back": "Назад к портфелю",
+      "closed": "Закрыта",
+      "maturity": "Погашение {{date}}",
+      "priceDate": "Цена на {{date}}",
+      "noHistory": "Для этого актива пока нет истории.",
+      "kpi": {
+        "position": "Позиция",
+        "units": "{{n}} шт.",
+        "weight": "{{pct}} портфеля",
+        "invested": "Вложено",
+        "average": "Средняя цена {{price}}",
+        "totalBought": "Всего куплено {{value}}",
+        "result": "Результат",
+        "realized": "Реализовано {{value}}",
+        "totalReturn": "Полная доходность",
+        "totalReturnHint": "Результат плюс полученные выплаты относительно всех покупок",
+        "since": "С {{date}} · {{n}} дн."
+      },
+      "chart": {
+        "price": "Цена",
+        "position": "Позиция",
+        "average": "Средняя цена",
+        "series": {
+          "close": "Закрытие",
+          "buy": "Покупка",
+          "sell": "Продажа",
+          "value": "Стоимость",
+          "invested": "Вложено"
+        }
+      },
+      "returns": {
+        "title": "Доходность по цене",
+        "none": "Пока недостаточно истории цен.",
+        "hint": "Только изменение цены, без выплат.",
+        "since_first_trade": "С 1-й покупки",
+        "ytd": "С начала года",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Риск (12 месяцев)",
+        "volatility": "Волатильность (годовая)",
+        "drawdown": "Макс. просадка",
+        "high": "Макс. за 52 нед.",
+        "low": "Мин. за 52 нед."
+      },
+      "dividends": {
+        "title": "Выплаты и дивидендная доходность",
+        "dy12m": "Див. доходность (12 мес.)",
+        "dyHint": "Выплаты на единицу за 12 месяцев к текущей цене",
+        "perShare12m": "На единицу (12 мес.)",
+        "yieldOnCost": "Доходность на вложения (12 мес.)",
+        "yieldOnCostHint": "Выплаты за 12 месяцев к вложенной сумме",
+        "received12m": "Получено (12 мес.)",
+        "receivedTotal": "Получено (всего)",
+        "upcoming": "Ожидаются",
+        "none": "Для этого актива нет выплат.",
+        "byYear": "На единицу по годам",
+        "yield": "Доходность",
+        "perShare": "На единицу",
+        "net": "Нетто"
+      },
+      "fundamentals": {
+        "title": "Показатели",
+        "asOf": "Обновлено {{date}}",
+        "none": "Для этого актива нет показателей.",
+        "pending": "Показатели появятся после следующего ежедневного обновления рынка.",
+        "about": "О компании",
+        "source": "Источник: Yahoo Finance, обновляется раз в день.",
+        "sections": {
+          "valuation": "Оценка",
+          "profitability": "Рентабельность",
+          "dividends": "Дивиденды",
+          "health": "Финансовое здоровье",
+          "fund": "Фонд",
+          "market": "Рынок"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Сделки ({{n}})",
+        "price": "Цена",
+        "total": "Итого",
+        "notes": "Заметки"
+      },
+      "ranges": {
+        "all": "Всё",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

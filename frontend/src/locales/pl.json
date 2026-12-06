@@ -5607,6 +5607,145 @@
       "unitPrice": "Cena jednostkowa",
       "amount": "Kwota",
       "automatic": "automatyczny"
+    },
+    "asset": {
+      "back": "Wróć do portfela",
+      "closed": "Zamknięta",
+      "maturity": "Wykup {{date}}",
+      "priceDate": "Cena z {{date}}",
+      "noHistory": "Brak jeszcze historii tego aktywa.",
+      "kpi": {
+        "position": "Pozycja",
+        "units": "{{n}} jedn.",
+        "weight": "{{pct}} portfela",
+        "invested": "Zainwestowano",
+        "average": "Średnia cena {{price}}",
+        "totalBought": "Łącznie kupiono {{value}}",
+        "result": "Wynik",
+        "realized": "Zrealizowano {{value}}",
+        "totalReturn": "Całkowity zwrot",
+        "totalReturnHint": "Wynik plus otrzymane wypłaty, względem wszystkich zakupów",
+        "since": "Od {{date}} · {{n}} d"
+      },
+      "chart": {
+        "price": "Cena",
+        "position": "Pozycja",
+        "average": "Średnia cena",
+        "series": {
+          "close": "Zamknięcie",
+          "buy": "Kupno",
+          "sell": "Sprzedaż",
+          "value": "Wartość",
+          "invested": "Zainwestowano"
+        }
+      },
+      "returns": {
+        "title": "Zwrot z ceny",
+        "none": "Za mało historii cen.",
+        "hint": "Tylko zmiana ceny, bez wypłat.",
+        "since_first_trade": "Od 1. zakupu",
+        "ytd": "Od początku roku",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Ryzyko (12 mies.)",
+        "volatility": "Zmienność (roczna)",
+        "drawdown": "Maks. spadek",
+        "high": "Maks. 52 tyg.",
+        "low": "Min. 52 tyg."
+      },
+      "dividends": {
+        "title": "Wypłaty i stopa dywidendy",
+        "dy12m": "Stopa dyw. (12 m)",
+        "dyHint": "Wypłaty na jednostkę z 12 miesięcy względem bieżącej ceny",
+        "perShare12m": "Na jednostkę (12 m)",
+        "yieldOnCost": "Zwrot z kosztu (12 m)",
+        "yieldOnCostHint": "Wypłaty z 12 miesięcy względem zainwestowanej kwoty",
+        "received12m": "Otrzymano (12 m)",
+        "receivedTotal": "Otrzymano (łącznie)",
+        "upcoming": "Nadchodzące",
+        "none": "Brak wypłat dla tego aktywa.",
+        "byYear": "Na jednostkę w roku",
+        "yield": "Stopa",
+        "perShare": "Na jednostkę",
+        "net": "Netto"
+      },
+      "fundamentals": {
+        "title": "Wskaźniki",
+        "asOf": "Zaktualizowano {{date}}",
+        "none": "Brak wskaźników dla tego aktywa.",
+        "pending": "Wskaźniki pojawią się po następnej dziennej aktualizacji rynku.",
+        "about": "Opis",
+        "source": "Źródło: Yahoo Finance, aktualizowane raz dziennie.",
+        "sections": {
+          "valuation": "Wycena",
+          "profitability": "Rentowność",
+          "dividends": "Dywidendy",
+          "health": "Kondycja finansowa",
+          "fund": "Fundusz",
+          "market": "Rynek"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Transakcje ({{n}})",
+        "price": "Cena",
+        "total": "Razem",
+        "notes": "Notatki"
+      },
+      "ranges": {
+        "all": "Wszystko",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

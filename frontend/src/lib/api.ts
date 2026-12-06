@@ -169,6 +169,7 @@ import type {
   InvestmentsAllocation,
   InvestmentsEvolution,
   InvestmentsHoldings,
+  InvestmentAssetAnalytics,
   InvestmentsIncome,
   InvestmentsMonthlyYear,
   InvestmentsReturns,
@@ -2128,6 +2129,10 @@ export const investments = {
   },
   rebuild: async (): Promise<{ rows: number; dividends_detected: number }> => {
     const { data } = await api.post('/investments/rebuild')
+    return data
+  },
+  asset: async (assetId: string, currency: InvestmentCurrency = 'BRL'): Promise<InvestmentAssetAnalytics> => {
+    const { data } = await api.get(`/investments/assets/${assetId}`, { params: { currency } })
     return data
   },
 }

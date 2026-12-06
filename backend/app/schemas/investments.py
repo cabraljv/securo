@@ -197,3 +197,108 @@ class IncomeRead(BaseModel):
 class RebuildRead(BaseModel):
     rows: int
     dividends_detected: int
+
+
+class PricePoint(BaseModel):
+    date: date
+    close: Decimal
+
+
+class PositionPoint(BaseModel):
+    date: date
+    value: Decimal
+    invested: Optional[Decimal] = None
+
+
+class AssetTradePoint(BaseModel):
+    date: date
+    kind: str  # buy | sell | split
+    quantity: Optional[Decimal] = None
+    price: Optional[Decimal] = None
+    total: Optional[Decimal] = None
+    old_units: Optional[int] = None
+    new_units: Optional[int] = None
+    source: str
+    notes: Optional[str] = None
+
+
+class DividendYear(BaseModel):
+    year: int
+    per_share: Decimal
+    yield_pct: Optional[float] = None  # per share over the year's last close (the latest one this year)
+
+
+class DividendEventRead(BaseModel):
+    ex_date: date
+    amount: Decimal  # per share, in the symbol's currency
+
+
+class AssetRisk(BaseModel):
+    volatility_12m: Optional[float] = None  # annualised, fraction
+    max_drawdown_12m: Optional[float] = None  # fraction, negative
+    high_52w: Optional[Decimal] = None
+    low_52w: Optional[Decimal] = None
+
+
+class AssetAnalyticsRead(BaseModel):
+    """Everything the asset page shows (fork): position, prices, returns, proventos, fundamentals.
+
+    Money is in the holding's own ``currency`` unless the field says
+    ``display``; ``display_currency`` is the one the page was asked for.
+    """
+
+    asset_id: uuid.UUID
+    name: str
+    ticker: Optional[str] = None
+    symbol: Optional[str] = None
+    asset_class: str
+    currency: str
+    display_currency: str
+    logo_url: Optional[str] = None
+    synced: bool = False
+    is_archived: bool = False
+    closed: bool = False
+    sell_date: Optional[date] = None
+    maturity_date: Optional[date] = None
+    issuer: Optional[str] = None
+    rate: Optional[str] = None
+    wallet: Optional[str] = None
+
+    quantity: Optional[Decimal] = None
+    average_price: Optional[Decimal] = None
+    current_price: Optional[Decimal] = None
+    price_date: Optional[date] = None
+    day_change_pct: Optional[float] = None
+    value: Optional[Decimal] = None
+    value_display: Optional[Decimal] = None
+    weight: Optional[float] = None
+    invested: Optional[Decimal] = None
+    gain: Optional[Decimal] = None
+    gain_pct: Optional[float] = None
+    realized_gain: Optional[Decimal] = None
+    total_bought: Optional[Decimal] = None
+    total_return: Optional[Decimal] = None  # unrealized + realized + proventos received
+    total_return_pct: Optional[float] = None  # over everything ever bought
+    first_trade_date: Optional[date] = None
+    holding_days: Optional[int] = None
+
+    income_received: Decimal = Decimal("0")  # net
+    income_received_gross: Decimal = Decimal("0")
+    income_12m: Decimal = Decimal("0")
+    income_upcoming: Decimal = Decimal("0")
+    yield_on_cost_12m: Optional[float] = None
+    dy_12m: Optional[float] = None
+    dividends_per_share_12m: Optional[Decimal] = None
+    dividend_years: list[DividendYear] = []
+    dividend_events: list[DividendEventRead] = []
+
+    price_returns: dict[str, Optional[float]] = {}
+    risk: AssetRisk = AssetRisk()
+
+    prices: list[PricePoint] = []
+    position: list[PositionPoint] = []
+    trades: list[AssetTradePoint] = []
+    incomes: list[AssetIncomeRead] = []
+
+    fundamentals: Optional[dict] = None
+    fundamentals_as_of: Optional[date] = None

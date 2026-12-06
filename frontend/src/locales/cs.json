@@ -5657,6 +5657,145 @@
       "unitPrice": "Cena za kus",
       "amount": "Částka",
       "automatic": "automaticky"
+    },
+    "asset": {
+      "back": "Zpět na portfolio",
+      "closed": "Uzavřeno",
+      "maturity": "Splatnost {{date}}",
+      "priceDate": "Cena k {{date}}",
+      "noHistory": "Pro toto aktivum zatím není historie.",
+      "kpi": {
+        "position": "Pozice",
+        "units": "{{n}} ks",
+        "weight": "{{pct}} portfolia",
+        "invested": "Investováno",
+        "average": "Průměrná cena {{price}}",
+        "totalBought": "Celkem nakoupeno {{value}}",
+        "result": "Výsledek",
+        "realized": "Realizováno {{value}}",
+        "totalReturn": "Celkový výnos",
+        "totalReturnHint": "Výsledek plus přijaté výplaty vůči všem nákupům",
+        "since": "Od {{date}} · {{n}} d"
+      },
+      "chart": {
+        "price": "Cena",
+        "position": "Pozice",
+        "average": "Průměrná cena",
+        "series": {
+          "close": "Závěr",
+          "buy": "Nákup",
+          "sell": "Prodej",
+          "value": "Hodnota",
+          "invested": "Investováno"
+        }
+      },
+      "returns": {
+        "title": "Cenový výnos",
+        "none": "Zatím málo cenové historie.",
+        "hint": "Jen změna ceny, bez výplat.",
+        "since_first_trade": "Od 1. nákupu",
+        "ytd": "Od začátku roku",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Riziko (12 měsíců)",
+        "volatility": "Volatilita (roční)",
+        "drawdown": "Max. propad",
+        "high": "Max. 52 týdnů",
+        "low": "Min. 52 týdnů"
+      },
+      "dividends": {
+        "title": "Výplaty a dividendový výnos",
+        "dy12m": "Div. výnos (12 m)",
+        "dyHint": "Výplaty na kus za 12 měsíců vůči aktuální ceně",
+        "perShare12m": "Na kus (12 m)",
+        "yieldOnCost": "Výnos z nákladů (12 m)",
+        "yieldOnCostHint": "Výplaty za 12 měsíců vůči investované částce",
+        "received12m": "Přijato (12 m)",
+        "receivedTotal": "Přijato (celkem)",
+        "upcoming": "Nadcházející",
+        "none": "Pro toto aktivum nejsou žádné výplaty.",
+        "byYear": "Na kus za rok",
+        "yield": "Výnos",
+        "perShare": "Na kus",
+        "net": "Čistý"
+      },
+      "fundamentals": {
+        "title": "Ukazatele",
+        "asOf": "Aktualizováno {{date}}",
+        "none": "Pro toto aktivum nejsou ukazatele.",
+        "pending": "Ukazatele přijdou s další denní aktualizací trhu.",
+        "about": "O společnosti",
+        "source": "Zdroj: Yahoo Finance, aktualizováno jednou denně.",
+        "sections": {
+          "valuation": "Ocenění",
+          "profitability": "Ziskovost",
+          "dividends": "Dividendy",
+          "health": "Finanční zdraví",
+          "fund": "Fond",
+          "market": "Trh"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Obchody ({{n}})",
+        "price": "Cena",
+        "total": "Celkem",
+        "notes": "Poznámky"
+      },
+      "ranges": {
+        "all": "Vše",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }
