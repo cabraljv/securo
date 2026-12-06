@@ -5569,6 +5569,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Vétel",
+        "sell": "Eladás",
+        "title": "Új ügylet · {{asset}}",
+        "syncedHint": "A bankból szinkronizálva: rögzítse az ügyletet, hogy az ügyletek összege egyezzen a bank által jelentett darabszámmal, különben az előzmény a bank értékeit használja."
       }
     }
   }

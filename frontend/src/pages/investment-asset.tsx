@@ -4,11 +4,11 @@
  * returns and risk, proventos and dividend yield, and the fundamentals the
  * daily job stored. Every number comes from `GET /investments/assets/:id`.
  */
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, RefreshCw } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, RefreshCw } from 'lucide-react'
 import {
   Bar,
   CartesianGrid,
@@ -24,6 +24,9 @@ import { extractApiError } from '@/lib/api-errors'
 import { formatCompactCurrency, formatCurrency, formatUnits } from '@/lib/format'
 import { CLASS_COLORS, formatPct, num, signClass } from '@/lib/investments'
 import { cn } from '@/lib/utils'
+import { todayInTimezone } from '@/lib/date-utils'
+import { useEffectiveTimezone } from '@/hooks/use-timezone'
+import { useWorkspace } from '@/contexts/workspace-context'
 import { useDisplayLocale } from '@/hooks/use-display-locale'
 import { usePrivacyMode } from '@/hooks/use-privacy-mode'
 import type { InvestmentAssetAnalytics } from '@/types'
@@ -31,12 +34,16 @@ import { FUNDAMENTAL_SECTIONS, formatFundamental } from '@/lib/asset-fundamental
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AssetHistoryChart } from '@/components/investments/asset-history-chart'
+import { TradeDialog, type TradeKind } from '@/components/investments/trade-dialog'
 
 export default function InvestmentAssetPage() {
   const { t } = useTranslation()
   const { assetId = '' } = useParams()
   const locale = useDisplayLocale()
   const { mask, privacyMode } = usePrivacyMode()
+  const { canWrite } = useWorkspace()
+  const today = todayInTimezone(useEffectiveTimezone())
+  const [trade, setTrade] = useState<TradeKind | null>(null)
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ['investments', 'asset', assetId],
     queryFn: () => investmentsApi.asset(assetId),
@@ -79,8 +86,32 @@ export default function InvestmentAssetPage() {
 
   return (
     <div className="space-y-4">
-      {back}
+      <div className="flex flex-wrap items-center gap-2">
+        {back}
+        {canWrite && data.can_trade && (
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            <Button size="sm" className="h-8 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setTrade('buy')}>
+              <Plus size={14} /> {t('investments.asset.trade.buy')}
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => setTrade('sell')} disabled={data.closed}>
+              <Minus size={14} /> {t('investments.asset.trade.sell')}
+            </Button>
+          </div>
+        )}
+      </div>
       <Header data={data} title={title} locale={locale} price={price} date={date} />
+      <TradeDialog
+        open={trade !== null}
+        assetId={data.asset_id}
+        title={title}
+        currency={data.currency}
+        synced={data.synced}
+        initialKind={trade ?? 'buy'}
+        defaultPrice={data.current_price == null ? null : num(data.current_price)}
+        today={today}
+        locale={locale}
+        onClose={() => setTrade(null)}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label={t('investments.asset.kpi.position')} value={data.closed ? t('investments.asset.closed') : money(data.value)}>

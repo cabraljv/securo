@@ -5591,6 +5591,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Acheter",
+        "sell": "Vendre",
+        "title": "Nouvelle opération · {{asset}}",
+        "syncedHint": "Synchronisé avec votre banque : enregistrez l'opération pour que vos opérations correspondent aux unités déclarées par la banque, sinon l'historique reprend les valeurs de la banque."
       }
     }
   }

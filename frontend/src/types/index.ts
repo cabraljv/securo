@@ -3340,6 +3340,7 @@ export interface InvestmentAssetAnalytics {
   logo_url: string | null
   synced: boolean
   is_archived: boolean
+  can_trade: boolean
   closed: boolean
   sell_date: string | null
   maturity_date: string | null

@@ -5569,6 +5569,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Buy",
+        "sell": "Sell",
+        "title": "New trade · {{asset}}",
+        "syncedHint": "Synced from your bank: record the trade so your trades add up to the units the bank reports, or the history falls back to the bank's values."
       }
     }
   }

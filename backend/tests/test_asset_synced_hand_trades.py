@@ -35,6 +35,12 @@ async def synced(request, session, test_user, test_workspace, test_connection) -
     return asset
 
 
+async def _without_market_symbol(session, asset) -> None:
+    """Fork: a synced CDB, which has no market symbol and takes no trades by hand."""
+    asset.ticker, asset.name, asset.type = None, "CDB Banco X", "investment"
+    await session.commit()
+
+
 async def _row(session, asset, kind="buy", quantity="1", **fields) -> AssetTransaction:
     row = AssetTransaction(
         asset_id=asset.id, workspace_id=asset.workspace_id, kind=kind,
@@ -48,6 +54,7 @@ async def _row(session, asset, kind="buy", quantity="1", **fields) -> AssetTrans
 
 @pytest.mark.parametrize("kind", ["buy", "sell"])
 async def test_adding_a_trade_is_refused(client, auth_headers, session, synced, kind):
+    await _without_market_symbol(session, synced)  # fork: one with a symbol takes them
     resp = await client.post(
         f"/api/assets/{synced.id}/transactions", headers=auth_headers, json={**BUY, "kind": kind}
     )
@@ -72,6 +79,7 @@ async def test_buying_by_ticker_into_it_is_refused(client, auth_headers, session
 async def test_only_the_note_of_an_existing_trade_can_be_edited(
     client, auth_headers, session, synced
 ):
+    await _without_market_symbol(session, synced)  # fork: one with a symbol takes them
     row = await _row(session, synced)
     url = f"/api/assets/transactions/{row.id}"
     refused = await client.patch(url, headers=auth_headers, json={"quantity": 5})
@@ -132,3 +140,54 @@ async def test_undoing_an_import_keeps_the_holding(
     kept = await session.get(Asset, synced.id)
     assert kept is not None
     assert kept.units == 100
+
+
+# Fork: a synced holding with a market symbol takes trades by hand, valued
+# by the bank (as Pluggy's are) or by its price, so its ledger can
+# keep adding up to what the bank reports; the units stay the bank's.
+
+
+async def test_fork_a_buy_on_a_synced_stock_keeps_the_bank_units(
+    client, auth_headers, session, synced
+):
+    resp = await client.post(f"/api/assets/{synced.id}/transactions", headers=auth_headers, json=BUY)
+    assert resp.status_code in (200, 201), resp.text
+    await session.refresh(synced)
+    assert synced.units == 100
+    assert synced.sell_date is None
+    rows = (await session.execute(select(AssetTransaction))).scalars().all()
+    assert [(r.kind, r.source, r.quantity) for r in rows] == [("buy", "manual", Decimal("1"))]
+
+
+async def test_fork_a_trade_on_a_synced_stock_can_be_edited(
+    client, auth_headers, session, synced
+):
+    row = await _row(session, synced)
+    resp = await client.patch(f"/api/assets/transactions/{row.id}", headers=auth_headers, json={"quantity": 5})
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["units"] == 100
+
+
+async def test_fork_a_ledger_short_of_the_bank_units_leaves_the_cost_alone(
+    client, auth_headers, session, synced
+):
+    """One buy of 1 against the 100 the bank reports says nothing about what the 100 cost."""
+    synced.average_price, synced.purchase_price = Decimal("25"), Decimal("2500")
+    await session.commit()
+    resp = await client.post(f"/api/assets/{synced.id}/transactions", headers=auth_headers, json=BUY)
+    assert resp.status_code in (200, 201), resp.text
+    await session.refresh(synced)
+    assert (synced.units, synced.average_price, synced.purchase_price) == (100, 25, 2500)
+
+
+async def test_fork_the_sync_sets_the_cost_once_the_ledger_adds_up(session, synced):
+    from app.services.connection_service import _replay_hand_ledgers
+
+    await _row(session, synced, quantity="60")
+    await _row(session, synced, quantity="40", date=date(2026, 2, 1))
+    await _replay_hand_ledgers(session, {"holding-1": synced})
+    await session.commit()
+    await session.refresh(synced)
+    assert synced.units == 100
+    assert synced.average_price == 20
+    assert synced.purchase_price == 2000

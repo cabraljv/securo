@@ -5571,6 +5571,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Kopen",
+        "sell": "Verkopen",
+        "title": "Nieuwe transactie · {{asset}}",
+        "syncedHint": "Gesynchroniseerd met je bank: registreer de transactie zodat je transacties optellen tot de stuks die de bank meldt, anders valt de historie terug op de waarden van de bank."
       }
     }
   }

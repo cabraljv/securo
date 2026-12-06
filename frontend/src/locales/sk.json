@@ -5779,6 +5779,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Kúpiť",
+        "sell": "Predať",
+        "title": "Nový obchod · {{asset}}",
+        "syncedHint": "Synchronizované z banky: zaznamenajte obchod, aby súčet obchodov zodpovedal počtu kusov od banky, inak história použije hodnoty banky."
       }
     }
   }
