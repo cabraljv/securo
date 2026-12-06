@@ -106,3 +106,19 @@ class RecurringMonthSummary(BaseModel):
     transfer_count: int
     # Occurrences left out because no exchange rate could be found.
     unconverted_count: int
+
+
+class CommitmentRead(BaseModel):
+    recurring_id: Optional[uuid.UUID] = None
+    transaction_id: Optional[uuid.UUID] = None
+    account_id: Optional[uuid.UUID] = None
+    category_id: Optional[uuid.UUID] = None
+    description: str
+    amount: Decimal
+    amount_primary: Optional[Decimal] = None
+    currency: str
+    type: str
+    date: _Date
+    status: str
+    installment_number: Optional[int] = None
+    total_installments: Optional[int] = None

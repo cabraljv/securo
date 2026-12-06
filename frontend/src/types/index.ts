@@ -3186,3 +3186,19 @@ export interface AppNotificationList {
   total: number
   unread_count: number
 }
+
+export interface Commitment {
+  recurring_id: string | null
+  transaction_id: string | null
+  account_id: string | null
+  category_id: string | null
+  description: string
+  amount: string
+  amount_primary: string | null
+  currency: string
+  type: 'debit' | 'credit'
+  date: string
+  status: 'projected' | 'pending' | 'posted'
+  installment_number: number | null
+  total_installments: number | null
+}

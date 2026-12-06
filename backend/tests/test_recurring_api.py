@@ -1208,3 +1208,43 @@ async def test_race_past_the_duplicate_check_still_returns_409(
     second = await client.post("/api/recurring-transactions", json=payload, headers=auth_headers)
     assert second.status_code == 409
     assert second.json()["detail"] == "A recurring transaction with the same description, frequency and start date already exists"
+
+
+@pytest.mark.asyncio
+async def test_commitments_keep_linked_charge_once_and_include_installments(
+    client, auth_headers, test_account, test_workspace, test_user, session, test_categories,
+):
+    base = "/api/recurring-transactions"
+    response = await client.post(
+        base,
+        json={
+            "description": "QA monthly bill", "amount": "40.00", "currency": "BRL",
+            "type": "debit", "frequency": "monthly", "start_date": "2026-01-31",
+            "end_date": "2026-03-31", "account_id": str(test_account.id),
+            "category_id": str(test_categories[0].id),
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    series_id = uuid.UUID(response.json()["id"])
+    for description, day, number, total, linked in (
+        ("Linked charge", date(2026, 1, 31), None, None, series_id),
+        ("Card installment", date(2026, 2, 10), 2, 3, None),
+        ("Ordinary purchase", date(2026, 2, 11), None, None, None),
+    ):
+        session.add(Transaction(
+            user_id=test_user.id, workspace_id=test_workspace.id, account_id=test_account.id,
+            description=description, amount=Decimal("40"), currency="BRL", date=day,
+            type="debit", source="manual", status="posted", installment_number=number,
+            total_installments=total, recurring_transaction_id=linked,
+        ))
+    await session.commit()
+
+    params = {"start": "2026-01-01", "end": "2026-05-01"}
+    response = await client.get(f"{base}/commitments", params=params, headers=auth_headers)
+    assert response.status_code == 200
+    charge, installment, february, march = response.json()
+    assert charge["transaction_id"] and charge["recurring_id"] == str(series_id)
+    assert installment["installment_number"] == 2
+    assert [february["date"], march["date"]] == ["2026-02-28", "2026-03-31"]
+    assert february["status"] == "projected"

@@ -1,3 +1,6 @@
+import { CommitmentSchedule } from './commitment-schedule'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { todayInTimezone } from '@/lib/date-utils'
 import React, { useMemo, useState } from 'react'
 import { getAccountName, sortAccountsByDisplayName } from '@/lib/account-utils'
 import { useTranslation } from 'react-i18next'
@@ -154,9 +157,10 @@ function RecurringTab() {
   const dateLocale = useDateLocale()
   const { mask } = usePrivacyMode()
   const { user } = useAuth()
-  const { canWrite } = useWorkspace()
+  const { canWrite, current: workspace } = useWorkspace()
   const userCurrency = user?.preferences?.currency_display ?? 'USD'
   const queryClient = useQueryClient()
+  const [type, setType] = useState<'debit' | 'credit'>('debit')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<RecurringTransaction | null>(null)
   const [deletingRecurring, setDeletingRecurring] = useState<RecurringTransaction | null>(null)
@@ -266,9 +270,24 @@ function RecurringTab() {
 
   return (
     <>
+      <Tabs value={type} onValueChange={value => setType(value as 'debit' | 'credit')} className="mb-4">
+        <TabsList aria-label={t('recurring.type')}>
+          <TabsTrigger value="debit">{t('recurring.toPay')}</TabsTrigger>
+          <TabsTrigger value="credit">{t('recurring.toReceive')}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <CommitmentSchedule
+        type={type}
+        accounts={accountsList ?? []}
+        categories={categoriesList ?? []}
+        schedules={recurringList ?? []}
+        currency={userCurrency}
+        today={todayInTimezone(workspace?.timezone)}
+        onEdit={canWrite ? schedule => { setEditing(schedule); setDialogOpen(true) } : undefined}
+      />
       <SectionCard>
         <SectionHeader
-          title={t('recurring.title')}
+          title={t('recurring.manage')}
           action={
             canWrite ? (
               <div className="flex gap-2">
@@ -480,7 +499,8 @@ function RecurringTab() {
             <DialogTitle>{editing ? t('recurring.edit') : t('recurring.add')}</DialogTitle>
           </DialogHeader>
           <RecurringForm
-            key={editing?.id ?? 'new'}
+            key={editing?.id ?? type}
+            defaultType={type}
             recurring={editing}
             categories={categoriesList ?? []}
             categoryGroups={categoryGroupsList ?? []}
@@ -540,6 +560,7 @@ export type RecurringInitialValues = Partial<
 }
 
 type RecurringFormProps = {
+  defaultType?: 'debit' | 'credit'
   recurring: RecurringTransaction | null
   /** What the form starts with when it is not editing an existing bill. */
   initial?: RecurringInitialValues | null
@@ -571,6 +592,7 @@ export function RecurringForm(props: RecurringFormProps) {
 }
 
 function RecurringFormFields({
+  defaultType = 'debit',
   recurring,
   initial,
   categories,
@@ -618,7 +640,7 @@ function RecurringFormFields({
       ? list
       : [{ code: currency, symbol: currency, name: currency, flag: '' }, ...list]
   }, [supportedCurrencies, userCurrency, currency])
-  const [type, setType] = useState<'debit' | 'credit'>(recurring?.type ?? initial?.type ?? 'debit')
+  const [type, setType] = useState<'debit' | 'credit'>(recurring?.type ?? initial?.type ?? defaultType)
   const [frequency, setFrequency] = useState(recurring?.frequency ?? initial?.frequency ?? 'monthly')
   const [weekendAdjustment, setWeekendAdjustment] = useState<RecurringTransaction['weekend_adjustment']>(
     recurring?.weekend_adjustment ?? initial?.weekend_adjustment ?? 'none'

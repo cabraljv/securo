@@ -21,6 +21,7 @@ from app.schemas.recurring_price_change import (
     RecurringPriceChangeRead,
 )
 from app.schemas.recurring_transaction import (
+    CommitmentRead,
     RecurringMonthSummary,
     RecurringTransactionCreate,
     RecurringTransactionRead,
@@ -77,6 +78,22 @@ async def recurring_month_summary(
         session,
         ctx.workspace.id,
         month,
+        ctx.user.primary_currency or get_settings().default_currency,
+    )
+
+
+@router.get("/commitments", response_model=list[CommitmentRead])
+async def recurring_commitments(
+    start: Optional[date] = None,
+    end: Optional[date] = None,
+    ctx: WorkspaceContext = Depends(current_workspace),
+    session: AsyncSession = Depends(get_async_session),
+):
+    start = start or app_today().replace(day=1)
+    if not 10 < start.year < 9990 or (end and not 0 < (end - start).days <= 186):
+        raise HTTPException(status_code=422, detail="Expected a date range of up to six months")
+    return await recurring_transaction_service.get_commitments(
+        session, ctx.workspace.id, start, end,
         ctx.user.primary_currency or get_settings().default_currency,
     )
 

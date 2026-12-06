@@ -23,6 +23,7 @@ const api = vi.hoisted(() => ({
   currencies: { list: vi.fn() },
   recurring: {
     list: vi.fn(),
+    commitments: vi.fn().mockResolvedValue([]),
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
@@ -61,6 +62,7 @@ vi.mock('@/contexts/workspace-context', async (importOriginal) => {
 vi.mock('@/hooks/use-privacy-mode', () => ({
   usePrivacyMode: () => ({
     // Mirrors the real hook: privacy mode masks the whole formatted string.
+    privacyMode: privacy.enabled,
     mask: (value: string) => (privacy.enabled ? '•••••' : value),
   }),
 }))
@@ -493,7 +495,7 @@ describe('Recurring maintainer correction regressions', () => {
     expect(screen.queryByText(t('recurring.priceChangesEmpty'))).not.toBeInTheDocument()
     // The recurring table remains; no empty card shell is left behind.
     // Cards are rounded-xl; the month stepper's bg-card buttons are not cards.
-    expect(container.querySelectorAll('.bg-card.rounded-xl')).toHaveLength(1)
+    expect(container.querySelectorAll('.bg-card.rounded-xl.shadow-sm')).toHaveLength(1)
     expect(historyButton('Netflix')).toBeInTheDocument()
   })
 
