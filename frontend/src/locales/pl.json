@@ -141,7 +141,8 @@
     "mySubscription": "Moja subskrypcja",
     "collapseSidebar": "Zwiń pasek boczny",
     "expandSidebar": "Rozwiń pasek boczny",
-    "collections": "Kolekcje"
+    "collections": "Kolekcje",
+    "investments": "Inwestycje"
   },
   "invoices": {
     "title": "Invoices",
@@ -5438,5 +5439,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Inwestycje",
+    "tabs": {
+      "summary": "Podsumowanie",
+      "holdings": "Aktywa",
+      "income": "Dochody",
+      "ledger": "Operacje"
+    },
+    "wallet": "Portfel",
+    "allWallets": "Wszystkie portfele",
+    "period": "Okres",
+    "periods": {
+      "12m": "12 miesięcy",
+      "ytd": "Od początku roku",
+      "2y": "2 lata",
+      "5y": "5 lat",
+      "all": "Od początku"
+    },
+    "currency": "Waluta",
+    "usdUnavailable": "Brak zapisanego kursu dolara: włącz FX_PTAX_ENABLED lub skonfiguruj kursy walut.",
+    "rebuild": "Przelicz",
+    "rebuildHint": "Wykryj dochody i przelicz historię teraz",
+    "rebuilt": "Przeliczono. Nowe dochody: {{n}}",
+    "historyOff": "Dzienna historia cen jest wyłączona (MARKET_HISTORY_ENABLED): wykres używa tylko zapisanych cen.",
+    "historyMissing": "Brak jeszcze historii cen dla {{symbols}}; pojawi się po następnej dziennej aktualizacji.",
+    "asOf": "na {{date}}",
+    "incomePeriod": "{{value}} w okresie",
+    "empty": "Na razie nic do pokazania w tym okresie.",
+    "cards": {
+      "marketValue": "Majątek",
+      "invested": "Zainwestowano",
+      "capitalGain": "Zysk kapitałowy",
+      "periodReturn": "Stopa zwrotu w okresie",
+      "income12m": "Dochody (12 miesięcy)"
+    },
+    "evolution": {
+      "title": "Zmiana majątku",
+      "month": "Miesięcznie",
+      "day": "Dziennie",
+      "invested": "Zainwestowano",
+      "gain": "Zysk",
+      "loss": "Strata",
+      "value": "Wartość rynkowa"
+    },
+    "returns": {
+      "title": "Stopa zwrotu vs indeksy",
+      "portfolio": "Portfel",
+      "noData": "Brak danych tego indeksu w okresie"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dolar"
+    },
+    "monthly": {
+      "title": "Stopa zwrotu miesiąc po miesiącu",
+      "year": "Rok",
+      "yearTotal": "Rok",
+      "accumulated": "Skumulowana"
+    },
+    "allocation": {
+      "title": "Alokacja",
+      "by_class": "Wg klasy",
+      "by_asset": "Wg aktywa",
+      "others": "Inne"
+    },
+    "classes": {
+      "stocks_br": "Akcje (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Akcje zagraniczne",
+      "treasury": "Obligacje skarbowe",
+      "fixed_income": "Stały dochód",
+      "funds": "Fundusze",
+      "crypto": "Krypto",
+      "other": "Inne"
+    },
+    "holdings": {
+      "empty": "Brak inwestycji.",
+      "count": "{{n}} aktywa",
+      "asset": "Aktywo",
+      "quantity": "Ilość",
+      "averagePrice": "Średnia cena",
+      "currentPrice": "Bieżąca cena",
+      "change": "Dzień",
+      "balance": "Saldo",
+      "result": "Wynik",
+      "weight": "% portfela",
+      "weightInClass": "% klasy",
+      "synced": "Synchronizowane z banku"
+    },
+    "income": {
+      "total12m": "Ostatnie 12 miesięcy",
+      "totalPeriod": "W okresie",
+      "upcoming": "Do otrzymania",
+      "monthlyAverage": "Średnia miesięczna",
+      "byMonth": "Wg miesiąca",
+      "byAsset": "Wg aktywa",
+      "empty": "Brak zapisanych dochodów.",
+      "class": "Klasa",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dywidenda",
+      "jcp": "JCP",
+      "income": "Wypłata",
+      "amortization": "Amortyzacja"
+    },
+    "tradeKinds": {
+      "buy": "Kupno",
+      "sell": "Sprzedaż",
+      "split": "Split"
+    },
+    "ledger": {
+      "saved": "Dochód zapisany",
+      "editIncome": "Edytuj dochód",
+      "newIncome": "Nowy dochód",
+      "pickAsset": "Wybierz aktywo",
+      "kind": "Rodzaj",
+      "payDate": "Data wypłaty",
+      "exDate": "Dzień ex",
+      "perUnit": "Na jednostkę",
+      "gross": "Kwota brutto",
+      "grossFromUnits": "Ilość × na jednostkę",
+      "tax": "Pobrany podatek",
+      "notes": "Notatki",
+      "deleted": "Dochód usunięty",
+      "filter_all": "Wszystkie",
+      "filter_trades": "Kupno i sprzedaż",
+      "filter_incomes": "Dochody",
+      "tradesOnAssets": "Kupno i sprzedaż zapisuje się w Aktywach",
+      "empty": "Nic jeszcze nie zapisano.",
+      "date": "Data",
+      "unitPrice": "Cena jednostkowa",
+      "amount": "Kwota",
+      "automatic": "automatyczny"
+    }
   }
 }

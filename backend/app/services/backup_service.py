@@ -31,6 +31,7 @@ from app.models.asset import Asset
 from app.models.asset_group import AssetGroup
 from app.models.asset_transaction import AssetTransaction
 from app.models.asset_value import AssetValue
+from app.models.asset_income import AssetIncome
 from app.models.budget import Budget
 from app.models.spending_limit import SpendingLimit
 from app.models.tag import Tag
@@ -171,6 +172,7 @@ RESTORE_ORDER: list[str] = [
     "invoice_schedule_terms",
     "asset_values",
     "asset_transactions",
+    "asset_incomes",
     "transactions",
     "transaction_category_lines",
     "mortgage_payment_allocations",
@@ -225,6 +227,7 @@ MODEL_SPECS: dict[str, EntitySpec] = {
     "assets": EntitySpec("assets", Asset),
     "asset_values": EntitySpec("asset_values", AssetValue),
     "asset_transactions": EntitySpec("asset_transactions", AssetTransaction),
+    "asset_incomes": EntitySpec("asset_incomes", AssetIncome),
     "transactions": EntitySpec("transactions", Transaction),
     "transaction_category_lines": EntitySpec(
         "transaction_category_lines", TransactionCategoryLine
@@ -337,6 +340,7 @@ DATA_NAMES = [
     "assets",
     "asset_values",
     "asset_transactions",
+    "asset_incomes",
     "transactions",
     "transaction_category_lines",
     "mortgage_payment_allocations",
@@ -380,6 +384,7 @@ EXCLUDED_WORKSPACE_TABLES: dict[str, str] = {
     "notifications": "derived from the workspace's state; recreated by the next evaluation",
     "notification_preferences": "per-user preference",
     "notification_deliveries": "messages already sent, or about to be, about this instance's state",
+    "portfolio_snapshots": "derived from the holdings, prices and rates; rewritten by the next rebuild (fork)",
 }
 
 
@@ -1695,6 +1700,7 @@ async def _clear_workspace_entities(
         "products",
         "credit_card_bills",
         "import_logs",
+        "asset_incomes",
         "asset_transactions",
         "asset_values",
         "goals",

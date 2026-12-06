@@ -22,10 +22,22 @@ com algumas funcionalidades que o projeto original ainda não tem.
 | **Aba Tags** | Tags continuam sendo `#hashtag` nas notas das transações (os filtros e as ações em massa do Securo seguem funcionando). A aba dá cor e ícone, mostra o total por tag num donut e permite renomear ou excluir (reescrevendo as notas) |
 | **Ocultar qualquer categoria ou grupo** | Antes só dava para ocultar as de sistema |
 | **Filtros lembrados** | "Mostrar todas", saldo, contas e categorias da análise ficam guardados no navegador |
+| **Aba Investimentos** (`/investments`) | Carteira no estilo dos apps de investimento: patrimônio x valor aplicado mês a mês, rentabilidade contra CDI, IPCA, Ibovespa, IFIX, S&P 500 e dólar (sistema de cotas, aportes não contam como ganho), rentabilidade mês a mês com o CDI do lado, distribuição por classe e por ativo, ativos agrupados por classe (Ações, FIIs, ETFs, BDRs, Exterior, Tesouro, Renda fixa, Fundos, Cripto), proventos (detectados ou lançados à mão) e lançamentos. Tudo em R$ ou US$ (PTAX do dia) e por carteira (grupo de ativos). Funciona com a carteira sincronizada do Pluggy, sem precisar lançar compras e vendas |
 
 As migrações do fork se chamam `h001…`, `h002…` e encadeiam no último head do upstream
 (`backend/alembic/versions/`). As tabelas novas (`spending_limits`, `tags`) entram no backup, na
-remoção de usuário e no contrato da API.
+remoção de usuário e no contrato da API. A aba Investimentos acrescenta `asset_incomes` (proventos,
+por workspace, no backup), `portfolio_snapshots` (cotas diárias, derivadas, fora do backup) e três
+tabelas globais de mercado, sem `workspace_id`: `market_prices`, `market_dividends` e `index_values`
+([ADR 0074](docs/adr/0074-investments-tab-snapshots-and-market-history.md)).
+
+Interruptores novos, desligados por padrão (no homelab ficam ligados):
+
+| Variável | O que liga |
+|---|---|
+| `MARKET_HISTORY_ENABLED` | Histórico diário de preços e dividendos dos ativos da carteira (Yahoo Finance e o CSV do Tesouro Direto), com backfill na primeira vez. Sem ele a evolução usa só os preços já salvos |
+| `FX_PTAX_ENABLED` | Dólar PTAX diário do Banco Central, para a visão em US$ e para preencher `fx_rates` nos dias sem cotação |
+| `PERFORMANCE_BENCHMARKS_ENABLED` (do upstream) | Também é preciso para os índices de comparação (CDI, Selic, IPCA, Ibovespa, IFIX, S&P 500) |
 
 ## Como isto roda no homelab
 

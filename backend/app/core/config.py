@@ -407,6 +407,17 @@ class Settings(BaseSettings):
     # external hosts; portfolio returns keep working without them.
     performance_benchmarks_enabled: bool = True
 
+    # Fork (investments tab): daily price history and announced dividends of
+    # the held symbols from Yahoo Finance, and the index series (CDI, Selic,
+    # IPCA from the Central Bank's SGS; Ibovespa, IFIX, S&P 500 from Yahoo),
+    # stored in the database by daily jobs. Off by default: while off nothing
+    # is fetched and the Investments tab works from the prices already stored.
+    market_history_enabled: bool = False
+
+    # Fork: daily BRL/USD exchange rate (PTAX) from the Central Bank's SGS,
+    # with no API key, for the investments tab in dollars. Off by default.
+    fx_ptax_enabled: bool = False
+
     # Data plugins (categories and rules) from the plugin catalog. Gated by
     # PLUGINS_ENABLED, off by default: while off nothing is fetched and no
     # plugin can be installed. The built-in rule packs don't depend on it.

@@ -141,7 +141,8 @@
     "documentation": "Documentatie",
     "mySubscription": "Mijn abonnement",
     "collapseSidebar": "Zijbalk inklappen",
-    "expandSidebar": "Zijbalk uitklappen"
+    "expandSidebar": "Zijbalk uitklappen",
+    "investments": "Beleggingen"
   },
   "invoices": {
     "title": "Invoices",
@@ -5264,5 +5265,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Beleggingen",
+    "tabs": {
+      "summary": "Overzicht",
+      "holdings": "Posities",
+      "income": "Uitkeringen",
+      "ledger": "Mutaties"
+    },
+    "wallet": "Portefeuille",
+    "allWallets": "Alle portefeuilles",
+    "period": "Periode",
+    "periods": {
+      "12m": "12 maanden",
+      "ytd": "Dit jaar",
+      "2y": "2 jaar",
+      "5y": "5 jaar",
+      "all": "Vanaf het begin"
+    },
+    "currency": "Valuta",
+    "usdUnavailable": "Nog geen dollarkoers opgeslagen: zet FX_PTAX_ENABLED aan of stel wisselkoersen in.",
+    "rebuild": "Herberekenen",
+    "rebuildHint": "Uitkeringen detecteren en de geschiedenis nu herberekenen",
+    "rebuilt": "Herberekend. Nieuwe uitkeringen: {{n}}",
+    "historyOff": "De dagelijkse koersgeschiedenis staat uit (MARKET_HISTORY_ENABLED): de ontwikkeling gebruikt alleen opgeslagen koersen.",
+    "historyMissing": "Nog geen koersgeschiedenis voor {{symbols}}; die komt met de volgende dagelijkse update.",
+    "asOf": "per {{date}}",
+    "incomePeriod": "{{value}} in de periode",
+    "empty": "Nog niets te tonen voor deze periode.",
+    "cards": {
+      "marketValue": "Vermogen",
+      "invested": "Ingelegd",
+      "capitalGain": "Koerswinst",
+      "periodReturn": "Rendement in de periode",
+      "income12m": "Uitkeringen (12 maanden)"
+    },
+    "evolution": {
+      "title": "Vermogensontwikkeling",
+      "month": "Maandelijks",
+      "day": "Dagelijks",
+      "invested": "Ingelegd",
+      "gain": "Winst",
+      "loss": "Verlies",
+      "value": "Marktwaarde"
+    },
+    "returns": {
+      "title": "Rendement vs indices",
+      "portfolio": "Portefeuille",
+      "noData": "Geen gegevens voor deze index in de periode"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dollar"
+    },
+    "monthly": {
+      "title": "Rendement per maand",
+      "year": "Jaar",
+      "yearTotal": "Jaar",
+      "accumulated": "Cumulatief"
+    },
+    "allocation": {
+      "title": "Verdeling",
+      "by_class": "Per klasse",
+      "by_asset": "Per positie",
+      "others": "Overig"
+    },
+    "classes": {
+      "stocks_br": "Aandelen (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Buitenlandse aandelen",
+      "treasury": "Staatsobligaties",
+      "fixed_income": "Vastrentend",
+      "funds": "Fondsen",
+      "crypto": "Crypto",
+      "other": "Overig"
+    },
+    "holdings": {
+      "empty": "Nog geen beleggingen.",
+      "count": "{{n}} posities",
+      "asset": "Positie",
+      "quantity": "Aantal",
+      "averagePrice": "Gemiddelde prijs",
+      "currentPrice": "Huidige prijs",
+      "change": "Dag",
+      "balance": "Saldo",
+      "result": "Resultaat",
+      "weight": "% portefeuille",
+      "weightInClass": "% klasse",
+      "synced": "Gesynchroniseerd vanuit de bank"
+    },
+    "income": {
+      "total12m": "Laatste 12 maanden",
+      "totalPeriod": "In de periode",
+      "upcoming": "Te ontvangen",
+      "monthlyAverage": "Maandgemiddelde",
+      "byMonth": "Per maand",
+      "byAsset": "Per positie",
+      "empty": "Nog geen uitkeringen geregistreerd.",
+      "class": "Klasse",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dividend",
+      "jcp": "JCP",
+      "income": "Uitkering",
+      "amortization": "Aflossing"
+    },
+    "tradeKinds": {
+      "buy": "Koop",
+      "sell": "Verkoop",
+      "split": "Splitsing"
+    },
+    "ledger": {
+      "saved": "Uitkering opgeslagen",
+      "editIncome": "Uitkering bewerken",
+      "newIncome": "Nieuwe uitkering",
+      "pickAsset": "Kies een positie",
+      "kind": "Soort",
+      "payDate": "Betaaldatum",
+      "exDate": "Ex-datum",
+      "perUnit": "Per stuk",
+      "gross": "Brutobedrag",
+      "grossFromUnits": "Aantal × per stuk",
+      "tax": "Ingehouden belasting",
+      "notes": "Notities",
+      "deleted": "Uitkering verwijderd",
+      "filter_all": "Alle",
+      "filter_trades": "Aan- en verkopen",
+      "filter_incomes": "Uitkeringen",
+      "tradesOnAssets": "Aan- en verkopen staan bij Bezittingen",
+      "empty": "Nog niets geregistreerd.",
+      "date": "Datum",
+      "unitPrice": "Stukprijs",
+      "amount": "Bedrag",
+      "automatic": "automatisch"
+    }
   }
 }

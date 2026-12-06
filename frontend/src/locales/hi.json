@@ -141,7 +141,8 @@
     "documentation": "दस्तावेज़",
     "mySubscription": "मेरी सदस्यता",
     "collapseSidebar": "साइडबार छोटा करें",
-    "expandSidebar": "साइडबार बड़ा करें"
+    "expandSidebar": "साइडबार बड़ा करें",
+    "investments": "निवेश"
   },
   "invoices": {
     "title": "इनवॉइस",
@@ -5262,5 +5263,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "निवेश",
+    "tabs": {
+      "summary": "सारांश",
+      "holdings": "होल्डिंग्स",
+      "income": "आय",
+      "ledger": "लेनदेन"
+    },
+    "wallet": "पोर्टफोलियो",
+    "allWallets": "सभी पोर्टफोलियो",
+    "period": "अवधि",
+    "periods": {
+      "12m": "12 महीने",
+      "ytd": "इस वर्ष",
+      "2y": "2 वर्ष",
+      "5y": "5 वर्ष",
+      "all": "शुरुआत से"
+    },
+    "currency": "मुद्रा",
+    "usdUnavailable": "अभी तक डॉलर की विनिमय दर सहेजी नहीं गई: FX_PTAX_ENABLED चालू करें या विनिमय दरें सेट करें।",
+    "rebuild": "फिर से गणना करें",
+    "rebuildHint": "आय पहचानें और इतिहास अभी फिर से गणना करें",
+    "rebuilt": "फिर से गणना हुई। नई आय: {{n}}",
+    "historyOff": "दैनिक मूल्य इतिहास बंद है (MARKET_HISTORY_ENABLED): ग्राफ़ केवल सहेजे गए मूल्यों का उपयोग करता है।",
+    "historyMissing": "{{symbols}} के लिए अभी मूल्य इतिहास नहीं है; यह अगले दैनिक अपडेट में आएगा।",
+    "asOf": "{{date}} तक",
+    "incomePeriod": "अवधि में {{value}}",
+    "empty": "इस अवधि में अभी दिखाने को कुछ नहीं है।",
+    "cards": {
+      "marketValue": "कुल मूल्य",
+      "invested": "निवेश किया",
+      "capitalGain": "पूंजीगत लाभ",
+      "periodReturn": "अवधि में रिटर्न",
+      "income12m": "आय (12 महीने)"
+    },
+    "evolution": {
+      "title": "संपत्ति का विकास",
+      "month": "मासिक",
+      "day": "दैनिक",
+      "invested": "निवेश किया",
+      "gain": "लाभ",
+      "loss": "हानि",
+      "value": "बाज़ार मूल्य"
+    },
+    "returns": {
+      "title": "रिटर्न बनाम सूचकांक",
+      "portfolio": "पोर्टफोलियो",
+      "noData": "इस अवधि में इस सूचकांक का डेटा नहीं है"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "डॉलर"
+    },
+    "monthly": {
+      "title": "महीने-दर-महीने रिटर्न",
+      "year": "वर्ष",
+      "yearTotal": "वर्ष",
+      "accumulated": "संचयी"
+    },
+    "allocation": {
+      "title": "आवंटन",
+      "by_class": "वर्ग के अनुसार",
+      "by_asset": "होल्डिंग के अनुसार",
+      "others": "अन्य"
+    },
+    "classes": {
+      "stocks_br": "शेयर (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "विदेशी शेयर",
+      "treasury": "सरकारी बॉन्ड",
+      "fixed_income": "निश्चित आय",
+      "funds": "फंड",
+      "crypto": "क्रिप्टो",
+      "other": "अन्य"
+    },
+    "holdings": {
+      "empty": "अभी तक कोई निवेश नहीं।",
+      "count": "{{n}} होल्डिंग्स",
+      "asset": "होल्डिंग",
+      "quantity": "मात्रा",
+      "averagePrice": "औसत मूल्य",
+      "currentPrice": "वर्तमान मूल्य",
+      "change": "दिन",
+      "balance": "शेष",
+      "result": "परिणाम",
+      "weight": "% पोर्टफोलियो",
+      "weightInClass": "% वर्ग",
+      "synced": "बैंक से सिंक किया गया"
+    },
+    "income": {
+      "total12m": "पिछले 12 महीने",
+      "totalPeriod": "अवधि में",
+      "upcoming": "आने वाली",
+      "monthlyAverage": "मासिक औसत",
+      "byMonth": "महीने के अनुसार",
+      "byAsset": "होल्डिंग के अनुसार",
+      "empty": "अभी तक कोई आय दर्ज नहीं।",
+      "class": "वर्ग",
+      "yieldOnCost": "लागत पर प्रतिफल"
+    },
+    "incomeKinds": {
+      "dividend": "लाभांश",
+      "jcp": "JCP",
+      "income": "वितरण",
+      "amortization": "परिशोधन"
+    },
+    "tradeKinds": {
+      "buy": "खरीद",
+      "sell": "बिक्री",
+      "split": "विभाजन"
+    },
+    "ledger": {
+      "saved": "आय सहेजी गई",
+      "editIncome": "आय संपादित करें",
+      "newIncome": "नई आय",
+      "pickAsset": "होल्डिंग चुनें",
+      "kind": "प्रकार",
+      "payDate": "भुगतान तिथि",
+      "exDate": "एक्स तिथि",
+      "perUnit": "प्रति इकाई",
+      "gross": "सकल राशि",
+      "grossFromUnits": "मात्रा × प्रति इकाई",
+      "tax": "काटा गया कर",
+      "notes": "नोट्स",
+      "deleted": "आय हटाई गई",
+      "filter_all": "सभी",
+      "filter_trades": "खरीद और बिक्री",
+      "filter_incomes": "आय",
+      "tradesOnAssets": "खरीद और बिक्री संपत्तियों में दर्ज होती हैं",
+      "empty": "अभी तक कुछ दर्ज नहीं।",
+      "date": "तिथि",
+      "unitPrice": "इकाई मूल्य",
+      "amount": "राशि",
+      "automatic": "स्वचालित"
+    }
   }
 }

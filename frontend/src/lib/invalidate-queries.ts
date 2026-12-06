@@ -51,6 +51,7 @@ export function invalidateSyncedRecords(queryClient: QueryClient) {
     'portfolio-trend',
     'asset-performance',
     'holding-trade-import',
+    'investments',
     'import-logs',
   ]) {
     queryClient.invalidateQueries({ queryKey: [key] })

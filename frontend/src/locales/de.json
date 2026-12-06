@@ -141,7 +141,8 @@
     "documentation": "Dokumentation",
     "mySubscription": "Mein Abonnement",
     "collapseSidebar": "Seitenleiste einklappen",
-    "expandSidebar": "Seitenleiste ausklappen"
+    "expandSidebar": "Seitenleiste ausklappen",
+    "investments": "Investitionen"
   },
   "invoices": {
     "title": "Invoices",
@@ -5263,5 +5264,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Investitionen",
+    "tabs": {
+      "summary": "Übersicht",
+      "holdings": "Positionen",
+      "income": "Erträge",
+      "ledger": "Buchungen"
+    },
+    "wallet": "Depot",
+    "allWallets": "Alle Depots",
+    "period": "Zeitraum",
+    "periods": {
+      "12m": "12 Monate",
+      "ytd": "Seit Jahresbeginn",
+      "2y": "2 Jahre",
+      "5y": "5 Jahre",
+      "all": "Seit Beginn"
+    },
+    "currency": "Währung",
+    "usdUnavailable": "Noch kein Dollarkurs gespeichert: FX_PTAX_ENABLED einschalten oder Wechselkurse einrichten.",
+    "rebuild": "Neu berechnen",
+    "rebuildHint": "Erträge erkennen und den Verlauf jetzt neu berechnen",
+    "rebuilt": "Neu berechnet. Neue Erträge: {{n}}",
+    "historyOff": "Der tägliche Kursverlauf ist aus (MARKET_HISTORY_ENABLED): die Entwicklung nutzt nur bereits gespeicherte Kurse.",
+    "historyMissing": "Noch kein Kursverlauf für {{symbols}}; er kommt mit der nächsten täglichen Aktualisierung.",
+    "asOf": "Stand {{date}}",
+    "incomePeriod": "{{value}} im Zeitraum",
+    "empty": "Für diesen Zeitraum gibt es noch nichts.",
+    "cards": {
+      "marketValue": "Vermögen",
+      "invested": "Investiert",
+      "capitalGain": "Kursgewinn",
+      "periodReturn": "Rendite im Zeitraum",
+      "income12m": "Erträge (12 Monate)"
+    },
+    "evolution": {
+      "title": "Vermögensentwicklung",
+      "month": "Monatlich",
+      "day": "Täglich",
+      "invested": "Investiert",
+      "gain": "Gewinn",
+      "loss": "Verlust",
+      "value": "Marktwert"
+    },
+    "returns": {
+      "title": "Rendite vs. Indizes",
+      "portfolio": "Depot",
+      "noData": "Keine Daten für diesen Index im Zeitraum"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dollar"
+    },
+    "monthly": {
+      "title": "Monatliche Rendite",
+      "year": "Jahr",
+      "yearTotal": "Jahr",
+      "accumulated": "Kumuliert"
+    },
+    "allocation": {
+      "title": "Aufteilung",
+      "by_class": "Nach Klasse",
+      "by_asset": "Nach Position",
+      "others": "Sonstige"
+    },
+    "classes": {
+      "stocks_br": "Aktien (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Auslandsaktien",
+      "treasury": "Staatsanleihen",
+      "fixed_income": "Festverzinslich",
+      "funds": "Fonds",
+      "crypto": "Krypto",
+      "other": "Sonstige"
+    },
+    "holdings": {
+      "empty": "Noch keine Investitionen.",
+      "count": "{{n}} Positionen",
+      "asset": "Position",
+      "quantity": "Menge",
+      "averagePrice": "Durchschnittspreis",
+      "currentPrice": "Aktueller Kurs",
+      "change": "Tag",
+      "balance": "Saldo",
+      "result": "Ergebnis",
+      "weight": "% Depot",
+      "weightInClass": "% Klasse",
+      "synced": "Von der Bank synchronisiert"
+    },
+    "income": {
+      "total12m": "Letzte 12 Monate",
+      "totalPeriod": "Im Zeitraum",
+      "upcoming": "Ausstehend",
+      "monthlyAverage": "Monatsdurchschnitt",
+      "byMonth": "Nach Monat",
+      "byAsset": "Nach Position",
+      "empty": "Noch keine Erträge erfasst.",
+      "class": "Klasse",
+      "yieldOnCost": "Yield on Cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dividende",
+      "jcp": "JCP",
+      "income": "Ausschüttung",
+      "amortization": "Tilgung"
+    },
+    "tradeKinds": {
+      "buy": "Kauf",
+      "sell": "Verkauf",
+      "split": "Split"
+    },
+    "ledger": {
+      "saved": "Ertrag gespeichert",
+      "editIncome": "Ertrag bearbeiten",
+      "newIncome": "Neuer Ertrag",
+      "pickAsset": "Position wählen",
+      "kind": "Art",
+      "payDate": "Zahltag",
+      "exDate": "Ex-Tag",
+      "perUnit": "Pro Stück",
+      "gross": "Bruttobetrag",
+      "grossFromUnits": "Menge × pro Stück",
+      "tax": "Einbehaltene Steuer",
+      "notes": "Notizen",
+      "deleted": "Ertrag entfernt",
+      "filter_all": "Alle",
+      "filter_trades": "Käufe und Verkäufe",
+      "filter_incomes": "Erträge",
+      "tradesOnAssets": "Käufe und Verkäufe werden unter Vermögen erfasst",
+      "empty": "Noch nichts erfasst.",
+      "date": "Datum",
+      "unitPrice": "Stückpreis",
+      "amount": "Betrag",
+      "automatic": "automatisch"
+    }
   }
 }

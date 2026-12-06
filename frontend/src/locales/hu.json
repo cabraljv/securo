@@ -141,7 +141,8 @@
     "documentation": "Dokumentáció",
     "mySubscription": "Előfizetésem",
     "collapseSidebar": "Oldalsáv összecsukása",
-    "expandSidebar": "Oldalsáv kinyitása"
+    "expandSidebar": "Oldalsáv kinyitása",
+    "investments": "Befektetések"
   },
   "invoices": {
     "title": "Számlázás",
@@ -5262,5 +5263,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Befektetések",
+    "tabs": {
+      "summary": "Összegzés",
+      "holdings": "Pozíciók",
+      "income": "Hozamok",
+      "ledger": "Tételek"
+    },
+    "wallet": "Portfólió",
+    "allWallets": "Minden portfólió",
+    "period": "Időszak",
+    "periods": {
+      "12m": "12 hónap",
+      "ytd": "Év eleje óta",
+      "2y": "2 év",
+      "5y": "5 év",
+      "all": "Kezdettől"
+    },
+    "currency": "Pénznem",
+    "usdUnavailable": "Még nincs elmentett dollárárfolyam: kapcsold be az FX_PTAX_ENABLED-et vagy állíts be árfolyamokat.",
+    "rebuild": "Újraszámolás",
+    "rebuildHint": "Hozamok felismerése és az előzmények újraszámolása most",
+    "rebuilt": "Újraszámolva. Új hozamok: {{n}}",
+    "historyOff": "A napi árfolyam-előzmény ki van kapcsolva (MARKET_HISTORY_ENABLED): az alakulás csak a mentett árakat használja.",
+    "historyMissing": "Még nincs árfolyam-előzmény ehhez: {{symbols}}; a következő napi frissítéssel érkezik.",
+    "asOf": "{{date}} állapot",
+    "incomePeriod": "{{value}} az időszakban",
+    "empty": "Ebben az időszakban még nincs mit mutatni.",
+    "cards": {
+      "marketValue": "Vagyon",
+      "invested": "Befektetett",
+      "capitalGain": "Árfolyamnyereség",
+      "periodReturn": "Hozam az időszakban",
+      "income12m": "Hozamok (12 hónap)"
+    },
+    "evolution": {
+      "title": "Vagyon alakulása",
+      "month": "Havi",
+      "day": "Napi",
+      "invested": "Befektetett",
+      "gain": "Nyereség",
+      "loss": "Veszteség",
+      "value": "Piaci érték"
+    },
+    "returns": {
+      "title": "Hozam vs indexek",
+      "portfolio": "Portfólió",
+      "noData": "Nincs adat ehhez az indexhez az időszakban"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dollár"
+    },
+    "monthly": {
+      "title": "Havi hozam",
+      "year": "Év",
+      "yearTotal": "Év",
+      "accumulated": "Halmozott"
+    },
+    "allocation": {
+      "title": "Megoszlás",
+      "by_class": "Osztály szerint",
+      "by_asset": "Pozíció szerint",
+      "others": "Egyéb"
+    },
+    "classes": {
+      "stocks_br": "Részvények (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Külföldi részvények",
+      "treasury": "Állampapírok",
+      "fixed_income": "Fix hozamú",
+      "funds": "Alapok",
+      "crypto": "Kripto",
+      "other": "Egyéb"
+    },
+    "holdings": {
+      "empty": "Még nincs befektetés.",
+      "count": "{{n}} pozíció",
+      "asset": "Pozíció",
+      "quantity": "Mennyiség",
+      "averagePrice": "Átlagár",
+      "currentPrice": "Aktuális ár",
+      "change": "Nap",
+      "balance": "Egyenleg",
+      "result": "Eredmény",
+      "weight": "% portfólió",
+      "weightInClass": "% osztály",
+      "synced": "A bankból szinkronizálva"
+    },
+    "income": {
+      "total12m": "Elmúlt 12 hónap",
+      "totalPeriod": "Az időszakban",
+      "upcoming": "Várható",
+      "monthlyAverage": "Havi átlag",
+      "byMonth": "Havonta",
+      "byAsset": "Pozíció szerint",
+      "empty": "Még nincs rögzített hozam.",
+      "class": "Osztály",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Osztalék",
+      "jcp": "JCP",
+      "income": "Kifizetés",
+      "amortization": "Amortizáció"
+    },
+    "tradeKinds": {
+      "buy": "Vétel",
+      "sell": "Eladás",
+      "split": "Felosztás"
+    },
+    "ledger": {
+      "saved": "Hozam mentve",
+      "editIncome": "Hozam szerkesztése",
+      "newIncome": "Új hozam",
+      "pickAsset": "Válassz pozíciót",
+      "kind": "Típus",
+      "payDate": "Kifizetés napja",
+      "exDate": "Ex-nap",
+      "perUnit": "Egységenként",
+      "gross": "Bruttó összeg",
+      "grossFromUnits": "Mennyiség × egységenként",
+      "tax": "Levont adó",
+      "notes": "Megjegyzés",
+      "deleted": "Hozam törölve",
+      "filter_all": "Mind",
+      "filter_trades": "Vételek és eladások",
+      "filter_incomes": "Hozamok",
+      "tradesOnAssets": "A vételek és eladások az Eszközöknél rögzíthetők",
+      "empty": "Még nincs rögzítve semmi.",
+      "date": "Dátum",
+      "unitPrice": "Egységár",
+      "amount": "Összeg",
+      "automatic": "automatikus"
+    }
   }
 }

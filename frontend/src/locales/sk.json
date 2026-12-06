@@ -141,7 +141,8 @@
     "documentation": "Dokumentácia",
     "mySubscription": "Moje predplatné",
     "collapseSidebar": "Zbaliť bočný panel",
-    "expandSidebar": "Rozbaliť bočný panel"
+    "expandSidebar": "Rozbaliť bočný panel",
+    "investments": "Investície"
   },
   "invoices": {
     "title": "Faktúry",
@@ -5472,5 +5473,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Investície",
+    "tabs": {
+      "summary": "Prehľad",
+      "holdings": "Pozície",
+      "income": "Výnosy",
+      "ledger": "Pohyby"
+    },
+    "wallet": "Portfólio",
+    "allWallets": "Všetky portfóliá",
+    "period": "Obdobie",
+    "periods": {
+      "12m": "12 mesiacov",
+      "ytd": "Od začiatku roka",
+      "2y": "2 roky",
+      "5y": "5 rokov",
+      "all": "Od začiatku"
+    },
+    "currency": "Mena",
+    "usdUnavailable": "Zatiaľ nie je uložený kurz dolára: zapnite FX_PTAX_ENABLED alebo nastavte výmenné kurzy.",
+    "rebuild": "Prepočítať",
+    "rebuildHint": "Zistiť výnosy a prepočítať históriu",
+    "rebuilt": "Prepočítané. Nové výnosy: {{n}}",
+    "historyOff": "Denná história cien je vypnutá (MARKET_HISTORY_ENABLED): vývoj používa len uložené ceny.",
+    "historyMissing": "Pre {{symbols}} zatiaľ nie je história cien; príde s ďalšou dennou aktualizáciou.",
+    "asOf": "k {{date}}",
+    "incomePeriod": "{{value}} za obdobie",
+    "empty": "Pre toto obdobie zatiaľ nie je čo zobraziť.",
+    "cards": {
+      "marketValue": "Majetok",
+      "invested": "Investované",
+      "capitalGain": "Kapitálový zisk",
+      "periodReturn": "Výnos za obdobie",
+      "income12m": "Výnosy (12 mesiacov)"
+    },
+    "evolution": {
+      "title": "Vývoj majetku",
+      "month": "Mesačne",
+      "day": "Denne",
+      "invested": "Investované",
+      "gain": "Zisk",
+      "loss": "Strata",
+      "value": "Trhová hodnota"
+    },
+    "returns": {
+      "title": "Výnos vs indexy",
+      "portfolio": "Portfólio",
+      "noData": "Pre tento index nie sú v období dáta"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dolár"
+    },
+    "monthly": {
+      "title": "Výnos po mesiacoch",
+      "year": "Rok",
+      "yearTotal": "Rok",
+      "accumulated": "Kumulatívne"
+    },
+    "allocation": {
+      "title": "Rozloženie",
+      "by_class": "Podľa triedy",
+      "by_asset": "Podľa pozície",
+      "others": "Ostatné"
+    },
+    "classes": {
+      "stocks_br": "Akcie (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Zahraničné akcie",
+      "treasury": "Štátne dlhopisy",
+      "fixed_income": "Pevný výnos",
+      "funds": "Fondy",
+      "crypto": "Krypto",
+      "other": "Ostatné"
+    },
+    "holdings": {
+      "empty": "Zatiaľ žiadne investície.",
+      "count": "{{n}} pozícií",
+      "asset": "Pozícia",
+      "quantity": "Množstvo",
+      "averagePrice": "Priemerná cena",
+      "currentPrice": "Aktuálna cena",
+      "change": "Deň",
+      "balance": "Zostatok",
+      "result": "Výsledok",
+      "weight": "% portfólia",
+      "weightInClass": "% triedy",
+      "synced": "Synchronizované z banky"
+    },
+    "income": {
+      "total12m": "Posledných 12 mesiacov",
+      "totalPeriod": "Za obdobie",
+      "upcoming": "Na prijatie",
+      "monthlyAverage": "Mesačný priemer",
+      "byMonth": "Podľa mesiaca",
+      "byAsset": "Podľa pozície",
+      "empty": "Zatiaľ žiadne výnosy.",
+      "class": "Trieda",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dividenda",
+      "jcp": "JCP",
+      "income": "Výplata",
+      "amortization": "Amortizácia"
+    },
+    "tradeKinds": {
+      "buy": "Nákup",
+      "sell": "Predaj",
+      "split": "Split"
+    },
+    "ledger": {
+      "saved": "Výnos uložený",
+      "editIncome": "Upraviť výnos",
+      "newIncome": "Nový výnos",
+      "pickAsset": "Vyberte pozíciu",
+      "kind": "Druh",
+      "payDate": "Dátum výplaty",
+      "exDate": "Ex-dátum",
+      "perUnit": "Na kus",
+      "gross": "Hrubá suma",
+      "grossFromUnits": "Množstvo × na kus",
+      "tax": "Zrazená daň",
+      "notes": "Poznámky",
+      "deleted": "Výnos odstránený",
+      "filter_all": "Všetko",
+      "filter_trades": "Nákupy a predaje",
+      "filter_incomes": "Výnosy",
+      "tradesOnAssets": "Nákupy a predaje sa zapisujú v Majetku",
+      "empty": "Zatiaľ nič zapísané.",
+      "date": "Dátum",
+      "unitPrice": "Cena za kus",
+      "amount": "Suma",
+      "automatic": "automaticky"
+    }
   }
 }

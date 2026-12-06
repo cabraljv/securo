@@ -162,6 +162,16 @@ import type {
   DocumentKind,
   DocumentReceiptTransaction,
   PortfolioInvestedPoint,
+  AssetIncome,
+  AssetIncomeInput,
+  InvestmentCurrency,
+  InvestmentsAllocation,
+  InvestmentsEvolution,
+  InvestmentsHoldings,
+  InvestmentsIncome,
+  InvestmentsMonthlyYear,
+  InvestmentsReturns,
+  InvestmentsSummary,
 } from '@/types'
 
 const api = axios.create({
@@ -2041,6 +2051,78 @@ export const assets = {
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
+  },
+}
+
+// Investments tab (fork)
+export interface InvestmentsQuery {
+  currency: InvestmentCurrency
+  start?: string | null
+  end?: string | null
+  group_id?: string | null
+}
+
+function investmentParams(q: InvestmentsQuery, extra: Record<string, unknown> = {}) {
+  const params: Record<string, unknown> = { currency: q.currency, ...extra }
+  if (q.start) params.start = q.start
+  if (q.end) params.end = q.end
+  if (q.group_id) params.group_id = q.group_id
+  return { params }
+}
+
+export const investments = {
+  summary: async (q: InvestmentsQuery): Promise<InvestmentsSummary> => {
+    const { data } = await api.get('/investments/summary', investmentParams(q))
+    return data
+  },
+  evolution: async (q: InvestmentsQuery, granularity: 'month' | 'day' = 'month'): Promise<InvestmentsEvolution> => {
+    const { data } = await api.get('/investments/evolution', investmentParams(q, { granularity }))
+    return data
+  },
+  returns: async (q: InvestmentsQuery, indices?: string[]): Promise<InvestmentsReturns> => {
+    const { data } = await api.get(
+      '/investments/returns',
+      investmentParams(q, indices && indices.length ? { indices: indices.join(',') } : {}),
+    )
+    return data
+  },
+  monthlyReturns: async (q: InvestmentsQuery): Promise<{ currency: InvestmentCurrency; years: InvestmentsMonthlyYear[] }> => {
+    const { data } = await api.get('/investments/monthly-returns', investmentParams({ currency: q.currency, group_id: q.group_id }))
+    return data
+  },
+  allocation: async (q: InvestmentsQuery): Promise<InvestmentsAllocation> => {
+    const { data } = await api.get('/investments/allocation', investmentParams({ currency: q.currency, group_id: q.group_id }))
+    return data
+  },
+  holdings: async (q: InvestmentsQuery): Promise<InvestmentsHoldings> => {
+    const { data } = await api.get('/investments/holdings', investmentParams({ currency: q.currency, group_id: q.group_id }))
+    return data
+  },
+  income: async (q: InvestmentsQuery): Promise<InvestmentsIncome> => {
+    const { data } = await api.get('/investments/income', investmentParams(q))
+    return data
+  },
+  incomes: async (params?: { asset_id?: string; group_id?: string | null }): Promise<AssetIncome[]> => {
+    const clean: Record<string, string> = {}
+    if (params?.asset_id) clean.asset_id = params.asset_id
+    if (params?.group_id) clean.group_id = params.group_id
+    const { data } = await api.get('/investments/incomes', { params: clean })
+    return data
+  },
+  createIncome: async (body: AssetIncomeInput): Promise<AssetIncome> => {
+    const { data } = await api.post('/investments/incomes', body)
+    return data
+  },
+  updateIncome: async (id: string, body: Partial<Omit<AssetIncomeInput, 'asset_id'>>): Promise<AssetIncome> => {
+    const { data } = await api.patch(`/investments/incomes/${id}`, body)
+    return data
+  },
+  deleteIncome: async (id: string): Promise<void> => {
+    await api.delete(`/investments/incomes/${id}`)
+  },
+  rebuild: async (): Promise<{ rows: number; dividends_detected: number }> => {
+    const { data } = await api.post('/investments/rebuild')
+    return data
   },
 }
 

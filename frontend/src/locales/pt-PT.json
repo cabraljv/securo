@@ -141,7 +141,8 @@
     "documentation": "Documentação",
     "mySubscription": "A minha subscrição",
     "collapseSidebar": "Recolher barra lateral",
-    "expandSidebar": "Expandir barra lateral"
+    "expandSidebar": "Expandir barra lateral",
+    "investments": "Investimentos"
   },
   "invoices": {
     "title": "Cobranças",
@@ -5283,5 +5284,148 @@
     "deleteTitle": "Excluir #{{name}}?",
     "deleteDescription": "A tag sai de {{count}} transação(ões). As transações continuam.",
     "renameHint": "O novo nome é gravado nas {{count}} transação(ões) com esta tag."
+  },
+  "investments": {
+    "title": "Investimentos",
+    "tabs": {
+      "summary": "Resumo",
+      "holdings": "Ativos",
+      "income": "Proventos",
+      "ledger": "Lançamentos"
+    },
+    "wallet": "Carteira",
+    "allWallets": "Todas as carteiras",
+    "period": "Período",
+    "periods": {
+      "12m": "12 meses",
+      "ytd": "No ano",
+      "2y": "2 anos",
+      "5y": "5 anos",
+      "all": "Desde o início"
+    },
+    "currency": "Moeda",
+    "usdUnavailable": "Ainda não há câmbio do dólar guardado: ative FX_PTAX_ENABLED ou configure as taxas de câmbio.",
+    "rebuild": "Recalcular",
+    "rebuildHint": "Detectar proventos e recalcular o histórico agora",
+    "rebuilt": "Recalculado. Proventos novos: {{n}}",
+    "historyOff": "O histórico diário de preços está desativado (MARKET_HISTORY_ENABLED): a evolução usa só os preços já guardados.",
+    "historyMissing": "Ainda não há histórico de preços para {{symbols}}; ele chega na próxima atualização diária.",
+    "asOf": "em {{date}}",
+    "incomePeriod": "{{value}} no período",
+    "empty": "Nada para mostrar neste período ainda.",
+    "cards": {
+      "marketValue": "Patrimônio",
+      "invested": "Valor aplicado",
+      "capitalGain": "Ganho de capital",
+      "periodReturn": "Rentabilidade no período",
+      "income12m": "Proventos (12 meses)"
+    },
+    "evolution": {
+      "title": "Evolução do patrimônio",
+      "month": "Mensal",
+      "day": "Diário",
+      "invested": "Aplicado",
+      "gain": "Ganho",
+      "loss": "Perda",
+      "value": "Patrimônio"
+    },
+    "returns": {
+      "title": "Rentabilidade x índices",
+      "portfolio": "Carteira",
+      "noData": "Sem dados deste índice no período"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dólar"
+    },
+    "monthly": {
+      "title": "Rentabilidade mês a mês",
+      "year": "Ano",
+      "yearTotal": "Ano",
+      "accumulated": "Acumulado"
+    },
+    "allocation": {
+      "title": "Distribuição",
+      "by_class": "Por classe",
+      "by_asset": "Por ativo",
+      "others": "Outros"
+    },
+    "classes": {
+      "stocks_br": "Ações (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Exterior",
+      "treasury": "Tesouro Direto",
+      "fixed_income": "Renda fixa",
+      "funds": "Fundos",
+      "crypto": "Cripto",
+      "other": "Outros"
+    },
+    "holdings": {
+      "empty": "Nenhum investimento ainda.",
+      "count": "{{n}} ativos",
+      "asset": "Ativo",
+      "quantity": "Quantidade",
+      "averagePrice": "Preço médio",
+      "currentPrice": "Preço atual",
+      "change": "Dia",
+      "balance": "Saldo",
+      "result": "Resultado",
+      "weight": "% carteira",
+      "weightInClass": "% classe",
+      "synced": "Sincronizado do banco"
+    },
+    "income": {
+      "total12m": "Últimos 12 meses",
+      "totalPeriod": "No período",
+      "upcoming": "A receber",
+      "monthlyAverage": "Média mensal",
+      "byMonth": "Por mês",
+      "byAsset": "Por ativo",
+      "empty": "Nenhum provento registrado ainda.",
+      "class": "Classe",
+      "yieldOnCost": "Yield on cost"
+    },
+    "incomeKinds": {
+      "dividend": "Dividendo",
+      "jcp": "JCP",
+      "income": "Rendimento",
+      "amortization": "Amortização"
+    },
+    "tradeKinds": {
+      "buy": "Compra",
+      "sell": "Venda",
+      "split": "Desdobramento"
+    },
+    "ledger": {
+      "saved": "Provento salvo",
+      "editIncome": "Editar provento",
+      "newIncome": "Novo provento",
+      "pickAsset": "Escolha um ativo",
+      "kind": "Tipo",
+      "payDate": "Data de pagamento",
+      "exDate": "Data ex",
+      "perUnit": "Por unidade",
+      "gross": "Valor bruto",
+      "grossFromUnits": "Quantidade × por unidade",
+      "tax": "Imposto retido",
+      "notes": "Observações",
+      "deleted": "Provento removido",
+      "filter_all": "Todos",
+      "filter_trades": "Compras e vendas",
+      "filter_incomes": "Proventos",
+      "tradesOnAssets": "Compras e vendas ficam em Ativos",
+      "empty": "Nada registrado ainda.",
+      "date": "Data",
+      "unitPrice": "Preço unitário",
+      "amount": "Valor",
+      "automatic": "automático"
+    }
   }
 }

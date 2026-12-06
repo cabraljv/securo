@@ -141,7 +141,8 @@
     "documentation": "תיעוד",
     "mySubscription": "המינוי שלי",
     "collapseSidebar": "כיווץ סרגל הצד",
-    "expandSidebar": "הרחבת סרגל הצד"
+    "expandSidebar": "הרחבת סרגל הצד",
+    "investments": "השקעות"
   },
   "invoices": {
     "title": "חשבוניות",
@@ -5309,5 +5310,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "השקעות",
+    "tabs": {
+      "summary": "סיכום",
+      "holdings": "נכסים",
+      "income": "הכנסות",
+      "ledger": "תנועות"
+    },
+    "wallet": "תיק",
+    "allWallets": "כל התיקים",
+    "period": "תקופה",
+    "periods": {
+      "12m": "12 חודשים",
+      "ytd": "מתחילת השנה",
+      "2y": "שנתיים",
+      "5y": "5 שנים",
+      "all": "מההתחלה"
+    },
+    "currency": "מטבע",
+    "usdUnavailable": "עדיין לא נשמר שער דולר: הפעילו FX_PTAX_ENABLED או הגדירו שערי חליפין.",
+    "rebuild": "חישוב מחדש",
+    "rebuildHint": "זיהוי הכנסות וחישוב ההיסטוריה מחדש עכשיו",
+    "rebuilt": "חושב מחדש. הכנסות חדשות: {{n}}",
+    "historyOff": "היסטוריית המחירים היומית כבויה (MARKET_HISTORY_ENABLED): ההתפתחות משתמשת רק במחירים שכבר נשמרו.",
+    "historyMissing": "עדיין אין היסטוריית מחירים עבור {{symbols}}; היא תגיע בעדכון היומי הבא.",
+    "asOf": "נכון ל-{{date}}",
+    "incomePeriod": "{{value}} בתקופה",
+    "empty": "אין עדיין מה להציג בתקופה זו.",
+    "cards": {
+      "marketValue": "שווי",
+      "invested": "הושקע",
+      "capitalGain": "רווח הון",
+      "periodReturn": "תשואה בתקופה",
+      "income12m": "הכנסות (12 חודשים)"
+    },
+    "evolution": {
+      "title": "התפתחות השווי",
+      "month": "חודשי",
+      "day": "יומי",
+      "invested": "הושקע",
+      "gain": "רווח",
+      "loss": "הפסד",
+      "value": "שווי שוק"
+    },
+    "returns": {
+      "title": "תשואה מול מדדים",
+      "portfolio": "תיק",
+      "noData": "אין נתונים למדד זה בתקופה"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "דולר"
+    },
+    "monthly": {
+      "title": "תשואה חודש אחר חודש",
+      "year": "שנה",
+      "yearTotal": "שנה",
+      "accumulated": "מצטבר"
+    },
+    "allocation": {
+      "title": "הקצאה",
+      "by_class": "לפי סוג",
+      "by_asset": "לפי נכס",
+      "others": "אחרים"
+    },
+    "classes": {
+      "stocks_br": "מניות (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "מניות בחו״ל",
+      "treasury": "אגרות חוב ממשלתיות",
+      "fixed_income": "הכנסה קבועה",
+      "funds": "קרנות",
+      "crypto": "קריפטו",
+      "other": "אחר"
+    },
+    "holdings": {
+      "empty": "אין עדיין השקעות.",
+      "count": "{{n}} נכסים",
+      "asset": "נכס",
+      "quantity": "כמות",
+      "averagePrice": "מחיר ממוצע",
+      "currentPrice": "מחיר נוכחי",
+      "change": "יום",
+      "balance": "יתרה",
+      "result": "תוצאה",
+      "weight": "% מהתיק",
+      "weightInClass": "% מהסוג",
+      "synced": "מסונכרן מהבנק"
+    },
+    "income": {
+      "total12m": "12 החודשים האחרונים",
+      "totalPeriod": "בתקופה",
+      "upcoming": "צפוי להתקבל",
+      "monthlyAverage": "ממוצע חודשי",
+      "byMonth": "לפי חודש",
+      "byAsset": "לפי נכס",
+      "empty": "עדיין לא נרשמו הכנסות.",
+      "class": "סוג",
+      "yieldOnCost": "תשואה על העלות"
+    },
+    "incomeKinds": {
+      "dividend": "דיבידנד",
+      "jcp": "JCP",
+      "income": "חלוקה",
+      "amortization": "פדיון חלקי"
+    },
+    "tradeKinds": {
+      "buy": "קנייה",
+      "sell": "מכירה",
+      "split": "פיצול"
+    },
+    "ledger": {
+      "saved": "ההכנסה נשמרה",
+      "editIncome": "עריכת הכנסה",
+      "newIncome": "הכנסה חדשה",
+      "pickAsset": "בחרו נכס",
+      "kind": "סוג",
+      "payDate": "תאריך תשלום",
+      "exDate": "תאריך אקס",
+      "perUnit": "ליחידה",
+      "gross": "סכום ברוטו",
+      "grossFromUnits": "כמות × ליחידה",
+      "tax": "מס שנוכה",
+      "notes": "הערות",
+      "deleted": "ההכנסה הוסרה",
+      "filter_all": "הכול",
+      "filter_trades": "קניות ומכירות",
+      "filter_incomes": "הכנסות",
+      "tradesOnAssets": "קניות ומכירות נרשמות בנכסים",
+      "empty": "עדיין לא נרשם דבר.",
+      "date": "תאריך",
+      "unitPrice": "מחיר ליחידה",
+      "amount": "סכום",
+      "automatic": "אוטומטי"
+    }
   }
 }

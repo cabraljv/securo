@@ -141,7 +141,8 @@
     "documentation": "Documentation",
     "mySubscription": "Mon abonnement",
     "collapseSidebar": "Réduire la barre latérale",
-    "expandSidebar": "Développer la barre latérale"
+    "expandSidebar": "Développer la barre latérale",
+    "investments": "Investissements"
   },
   "invoices": {
     "title": "Invoices",
@@ -5284,5 +5285,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Investissements",
+    "tabs": {
+      "summary": "Résumé",
+      "holdings": "Actifs",
+      "income": "Revenus",
+      "ledger": "Opérations"
+    },
+    "wallet": "Portefeuille",
+    "allWallets": "Tous les portefeuilles",
+    "period": "Période",
+    "periods": {
+      "12m": "12 mois",
+      "ytd": "Depuis janvier",
+      "2y": "2 ans",
+      "5y": "5 ans",
+      "all": "Depuis le début"
+    },
+    "currency": "Devise",
+    "usdUnavailable": "Aucun taux du dollar enregistré : activez FX_PTAX_ENABLED ou configurez les taux de change.",
+    "rebuild": "Recalculer",
+    "rebuildHint": "Détecter les revenus et recalculer l’historique maintenant",
+    "rebuilt": "Recalculé. Nouveaux revenus : {{n}}",
+    "historyOff": "L’historique quotidien des prix est désactivé (MARKET_HISTORY_ENABLED) : l’évolution n’utilise que les prix déjà enregistrés.",
+    "historyMissing": "Pas encore d’historique de prix pour {{symbols}} ; il arrive avec la prochaine mise à jour quotidienne.",
+    "asOf": "au {{date}}",
+    "incomePeriod": "{{value}} sur la période",
+    "empty": "Rien à afficher pour cette période.",
+    "cards": {
+      "marketValue": "Patrimoine",
+      "invested": "Investi",
+      "capitalGain": "Plus-value",
+      "periodReturn": "Rendement sur la période",
+      "income12m": "Revenus (12 mois)"
+    },
+    "evolution": {
+      "title": "Évolution du patrimoine",
+      "month": "Mensuel",
+      "day": "Quotidien",
+      "invested": "Investi",
+      "gain": "Gain",
+      "loss": "Perte",
+      "value": "Valeur de marché"
+    },
+    "returns": {
+      "title": "Rendement vs indices",
+      "portfolio": "Portefeuille",
+      "noData": "Pas de données pour cet indice sur la période"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Dollar"
+    },
+    "monthly": {
+      "title": "Rendement mois par mois",
+      "year": "Année",
+      "yearTotal": "Année",
+      "accumulated": "Cumulé"
+    },
+    "allocation": {
+      "title": "Répartition",
+      "by_class": "Par classe",
+      "by_asset": "Par actif",
+      "others": "Autres"
+    },
+    "classes": {
+      "stocks_br": "Actions (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Actions étrangères",
+      "treasury": "Titres du Trésor",
+      "fixed_income": "Revenu fixe",
+      "funds": "Fonds",
+      "crypto": "Crypto",
+      "other": "Autres"
+    },
+    "holdings": {
+      "empty": "Aucun investissement pour l’instant.",
+      "count": "{{n}} actifs",
+      "asset": "Actif",
+      "quantity": "Quantité",
+      "averagePrice": "Prix moyen",
+      "currentPrice": "Prix actuel",
+      "change": "Jour",
+      "balance": "Solde",
+      "result": "Résultat",
+      "weight": "% portefeuille",
+      "weightInClass": "% classe",
+      "synced": "Synchronisé depuis la banque"
+    },
+    "income": {
+      "total12m": "12 derniers mois",
+      "totalPeriod": "Sur la période",
+      "upcoming": "À recevoir",
+      "monthlyAverage": "Moyenne mensuelle",
+      "byMonth": "Par mois",
+      "byAsset": "Par actif",
+      "empty": "Aucun revenu enregistré.",
+      "class": "Classe",
+      "yieldOnCost": "Rendement sur coût"
+    },
+    "incomeKinds": {
+      "dividend": "Dividende",
+      "jcp": "JCP",
+      "income": "Distribution",
+      "amortization": "Amortissement"
+    },
+    "tradeKinds": {
+      "buy": "Achat",
+      "sell": "Vente",
+      "split": "Division"
+    },
+    "ledger": {
+      "saved": "Revenu enregistré",
+      "editIncome": "Modifier le revenu",
+      "newIncome": "Nouveau revenu",
+      "pickAsset": "Choisissez un actif",
+      "kind": "Type",
+      "payDate": "Date de paiement",
+      "exDate": "Date ex",
+      "perUnit": "Par unité",
+      "gross": "Montant brut",
+      "grossFromUnits": "Quantité × par unité",
+      "tax": "Impôt retenu",
+      "notes": "Notes",
+      "deleted": "Revenu supprimé",
+      "filter_all": "Tous",
+      "filter_trades": "Achats et ventes",
+      "filter_incomes": "Revenus",
+      "tradesOnAssets": "Les achats et ventes se saisissent dans Actifs",
+      "empty": "Rien d’enregistré pour l’instant.",
+      "date": "Date",
+      "unitPrice": "Prix unitaire",
+      "amount": "Montant",
+      "automatic": "automatique"
+    }
   }
 }

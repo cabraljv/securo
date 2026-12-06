@@ -141,7 +141,8 @@
     "documentation": "ドキュメント",
     "mySubscription": "サブスクリプション",
     "collapseSidebar": "サイドバーを折りたたむ",
-    "expandSidebar": "サイドバーを展開する"
+    "expandSidebar": "サイドバーを展開する",
+    "investments": "投資"
   },
   "invoices": {
     "title": "請求書",
@@ -5262,5 +5263,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "投資",
+    "tabs": {
+      "summary": "サマリー",
+      "holdings": "保有資産",
+      "income": "分配金",
+      "ledger": "取引履歴"
+    },
+    "wallet": "ポートフォリオ",
+    "allWallets": "すべてのポートフォリオ",
+    "period": "期間",
+    "periods": {
+      "12m": "12か月",
+      "ytd": "年初来",
+      "2y": "2年",
+      "5y": "5年",
+      "all": "開始以来"
+    },
+    "currency": "通貨",
+    "usdUnavailable": "ドルの為替レートがまだ保存されていません。FX_PTAX_ENABLED を有効にするか為替レートを設定してください。",
+    "rebuild": "再計算",
+    "rebuildHint": "分配金を検出して履歴を今すぐ再計算",
+    "rebuilt": "再計算しました。新しい分配金: {{n}}",
+    "historyOff": "日次の価格履歴はオフです（MARKET_HISTORY_ENABLED）。推移は保存済みの価格だけを使います。",
+    "historyMissing": "{{symbols}} の価格履歴はまだありません。次の日次更新で取得されます。",
+    "asOf": "{{date}} 時点",
+    "incomePeriod": "期間内 {{value}}",
+    "empty": "この期間に表示するものはまだありません。",
+    "cards": {
+      "marketValue": "評価額",
+      "invested": "投資額",
+      "capitalGain": "評価損益",
+      "periodReturn": "期間リターン",
+      "income12m": "分配金（12か月）"
+    },
+    "evolution": {
+      "title": "資産推移",
+      "month": "月次",
+      "day": "日次",
+      "invested": "投資額",
+      "gain": "利益",
+      "loss": "損失",
+      "value": "時価"
+    },
+    "returns": {
+      "title": "リターンと指数の比較",
+      "portfolio": "ポートフォリオ",
+      "noData": "この期間の指数データがありません"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "ドル"
+    },
+    "monthly": {
+      "title": "月次リターン",
+      "year": "年",
+      "yearTotal": "年",
+      "accumulated": "累積"
+    },
+    "allocation": {
+      "title": "資産配分",
+      "by_class": "クラス別",
+      "by_asset": "銘柄別",
+      "others": "その他"
+    },
+    "classes": {
+      "stocks_br": "株式（BR）",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "外国株",
+      "treasury": "国債",
+      "fixed_income": "債券・定期",
+      "funds": "ファンド",
+      "crypto": "暗号資産",
+      "other": "その他"
+    },
+    "holdings": {
+      "empty": "まだ投資がありません。",
+      "count": "{{n}} 銘柄",
+      "asset": "銘柄",
+      "quantity": "数量",
+      "averagePrice": "平均取得単価",
+      "currentPrice": "現在値",
+      "change": "前日比",
+      "balance": "評価額",
+      "result": "損益",
+      "weight": "構成比",
+      "weightInClass": "クラス内比率",
+      "synced": "銀行から同期"
+    },
+    "income": {
+      "total12m": "直近12か月",
+      "totalPeriod": "期間内",
+      "upcoming": "受取予定",
+      "monthlyAverage": "月平均",
+      "byMonth": "月別",
+      "byAsset": "銘柄別",
+      "empty": "分配金はまだ記録されていません。",
+      "class": "クラス",
+      "yieldOnCost": "取得価格利回り"
+    },
+    "incomeKinds": {
+      "dividend": "配当",
+      "jcp": "JCP",
+      "income": "分配金",
+      "amortization": "償還"
+    },
+    "tradeKinds": {
+      "buy": "買い",
+      "sell": "売り",
+      "split": "分割"
+    },
+    "ledger": {
+      "saved": "分配金を保存しました",
+      "editIncome": "分配金を編集",
+      "newIncome": "新しい分配金",
+      "pickAsset": "銘柄を選択",
+      "kind": "種類",
+      "payDate": "支払日",
+      "exDate": "権利落ち日",
+      "perUnit": "1単位あたり",
+      "gross": "税引前金額",
+      "grossFromUnits": "数量 × 1単位あたり",
+      "tax": "源泉徴収税",
+      "notes": "メモ",
+      "deleted": "分配金を削除しました",
+      "filter_all": "すべて",
+      "filter_trades": "売買",
+      "filter_incomes": "分配金",
+      "tradesOnAssets": "売買は資産ページで記録します",
+      "empty": "まだ何も記録されていません。",
+      "date": "日付",
+      "unitPrice": "単価",
+      "amount": "金額",
+      "automatic": "自動"
+    }
   }
 }

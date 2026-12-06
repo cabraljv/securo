@@ -22,6 +22,9 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.budget import Budget
 from app.models.spending_limit import SpendingLimit
 from app.models.tag import Tag
+from app.models.asset_income import AssetIncome
+from app.models.market_data import IndexValue, MarketDividend, MarketPrice
+from app.models.portfolio_snapshot import PortfolioSnapshot
 from app.models.import_log import ImportLog
 from app.models.asset import Asset
 from app.models.asset_group import AssetGroup
@@ -100,6 +103,11 @@ __all__ = [
     "RecurringTransaction",
     "Budget",
     "SpendingLimit",
+    "AssetIncome",
+    "IndexValue",
+    "MarketDividend",
+    "MarketPrice",
+    "PortfolioSnapshot",
     "Tag",
     "ImportLog",
     "Asset",

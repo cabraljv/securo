@@ -141,7 +141,8 @@
     "documentation": "Документація",
     "mySubscription": "Моя підписка",
     "collapseSidebar": "Згорнути бічну панель",
-    "expandSidebar": "Розгорнути бічну панель"
+    "expandSidebar": "Розгорнути бічну панель",
+    "investments": "Інвестиції"
   },
   "invoices": {
     "title": "Invoices",
@@ -5349,5 +5350,148 @@
     "deleteTitle": "Delete #{{name}}?",
     "deleteDescription": "The tag comes off {{count}} transaction(s). The transactions stay.",
     "renameHint": "The new name is written into the {{count}} transaction(s) with this tag."
+  },
+  "investments": {
+    "title": "Інвестиції",
+    "tabs": {
+      "summary": "Підсумок",
+      "holdings": "Активи",
+      "income": "Доходи",
+      "ledger": "Операції"
+    },
+    "wallet": "Портфель",
+    "allWallets": "Усі портфелі",
+    "period": "Період",
+    "periods": {
+      "12m": "12 місяців",
+      "ytd": "З початку року",
+      "2y": "2 роки",
+      "5y": "5 років",
+      "all": "Від початку"
+    },
+    "currency": "Валюта",
+    "usdUnavailable": "Курс долара ще не збережено: увімкніть FX_PTAX_ENABLED або налаштуйте курси валют.",
+    "rebuild": "Перерахувати",
+    "rebuildHint": "Знайти доходи й перерахувати історію зараз",
+    "rebuilt": "Перераховано. Нових доходів: {{n}}",
+    "historyOff": "Щоденна історія цін вимкнена (MARKET_HISTORY_ENABLED): динаміка будується лише за збереженими цінами.",
+    "historyMissing": "Для {{symbols}} ще немає історії цін; вона з’явиться після наступного щоденного оновлення.",
+    "asOf": "станом на {{date}}",
+    "incomePeriod": "{{value}} за період",
+    "empty": "За цей період поки нічого показати.",
+    "cards": {
+      "marketValue": "Капітал",
+      "invested": "Вкладено",
+      "capitalGain": "Приріст капіталу",
+      "periodReturn": "Дохідність за період",
+      "income12m": "Доходи (12 місяців)"
+    },
+    "evolution": {
+      "title": "Динаміка капіталу",
+      "month": "Щомісяця",
+      "day": "Щодня",
+      "invested": "Вкладено",
+      "gain": "Прибуток",
+      "loss": "Збиток",
+      "value": "Ринкова вартість"
+    },
+    "returns": {
+      "title": "Дохідність vs індекси",
+      "portfolio": "Портфель",
+      "noData": "Немає даних цього індексу за період"
+    },
+    "indices": {
+      "CDI": "CDI",
+      "SELIC": "Selic",
+      "IPCA": "IPCA",
+      "IBOV": "Ibovespa",
+      "IFIX": "IFIX",
+      "SPX": "S&P 500",
+      "USD": "Долар"
+    },
+    "monthly": {
+      "title": "Дохідність по місяцях",
+      "year": "Рік",
+      "yearTotal": "Рік",
+      "accumulated": "Накопичена"
+    },
+    "allocation": {
+      "title": "Розподіл",
+      "by_class": "За класами",
+      "by_asset": "За активами",
+      "others": "Інше"
+    },
+    "classes": {
+      "stocks_br": "Акції (BR)",
+      "fiis": "FIIs",
+      "etfs": "ETFs",
+      "bdrs": "BDRs",
+      "stocks_us": "Іноземні акції",
+      "treasury": "Держоблігації",
+      "fixed_income": "Фіксований дохід",
+      "funds": "Фонди",
+      "crypto": "Крипто",
+      "other": "Інше"
+    },
+    "holdings": {
+      "empty": "Інвестицій поки немає.",
+      "count": "Активів: {{n}}",
+      "asset": "Актив",
+      "quantity": "Кількість",
+      "averagePrice": "Середня ціна",
+      "currentPrice": "Поточна ціна",
+      "change": "День",
+      "balance": "Сума",
+      "result": "Результат",
+      "weight": "% портфеля",
+      "weightInClass": "% класу",
+      "synced": "Синхронізовано з банку"
+    },
+    "income": {
+      "total12m": "Останні 12 місяців",
+      "totalPeriod": "За період",
+      "upcoming": "Очікується",
+      "monthlyAverage": "У середньому за місяць",
+      "byMonth": "По місяцях",
+      "byAsset": "За активами",
+      "empty": "Доходів поки немає.",
+      "class": "Клас",
+      "yieldOnCost": "Дохідність на вкладення"
+    },
+    "incomeKinds": {
+      "dividend": "Дивіденд",
+      "jcp": "JCP",
+      "income": "Виплата",
+      "amortization": "Амортизація"
+    },
+    "tradeKinds": {
+      "buy": "Купівля",
+      "sell": "Продаж",
+      "split": "Спліт"
+    },
+    "ledger": {
+      "saved": "Дохід збережено",
+      "editIncome": "Змінити дохід",
+      "newIncome": "Новий дохід",
+      "pickAsset": "Оберіть актив",
+      "kind": "Тип",
+      "payDate": "Дата виплати",
+      "exDate": "Екс-дата",
+      "perUnit": "За одиницю",
+      "gross": "Сума до податку",
+      "grossFromUnits": "Кількість × за одиницю",
+      "tax": "Утриманий податок",
+      "notes": "Нотатки",
+      "deleted": "Дохід видалено",
+      "filter_all": "Усі",
+      "filter_trades": "Купівлі та продажі",
+      "filter_incomes": "Доходи",
+      "tradesOnAssets": "Купівлі та продажі вносяться в розділі Активи",
+      "empty": "Поки нічого не записано.",
+      "date": "Дата",
+      "unitPrice": "Ціна за одиницю",
+      "amount": "Сума",
+      "automatic": "автоматично"
+    }
   }
 }

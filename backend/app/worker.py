@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 
 from app.core.config import get_settings
 from app.core.feature_flags import feature_flag
@@ -96,12 +97,31 @@ if feature_flag("AGENTS_ENABLED"):
         "schedule": 60,
     }
 
+# Investments tab (fork). Closes are in after the B3 and NYSE sessions: 00:00
+# UTC is 21:00 in Brasília. Snapshots follow, and also run every few hours so
+# trades typed during the day reach the charts without waiting for midnight.
+if settings.market_history_enabled:
+    celery_app.conf.beat_schedule["refresh-market-history-daily"] = {
+        "task": "app.tasks.investment_tasks.refresh_market_history",
+        "schedule": crontab(hour=0, minute=10),
+    }
+if settings.market_history_enabled or settings.fx_ptax_enabled:
+    celery_app.conf.beat_schedule["sync-indices-daily"] = {
+        "task": "app.tasks.investment_tasks.sync_indices",
+        "schedule": crontab(hour=0, minute=40),
+    }
+celery_app.conf.beat_schedule["rebuild-portfolio-snapshots"] = {
+    "task": "app.tasks.investment_tasks.rebuild_snapshots",
+    "schedule": crontab(hour="1,7,13,19", minute=15),
+}
+
 celery_app.conf.include = [
     "app.tasks.sync_tasks",
     "app.tasks.recurring_tasks",
     "app.tasks.invoice_schedule_tasks",
     "app.tasks.asset_tasks",
     "app.tasks.fx_rate_tasks",
+    "app.tasks.investment_tasks",
     "app.tasks.backup_tasks",
     "app.tasks.notification_tasks",
     "app.tasks.plugin_tasks",
