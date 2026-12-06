@@ -432,6 +432,20 @@ export default function ReportsPage() {
   const firstShown = shownTabs[0].key
   const activeShown = shownTabs.some((tab) => tab.key === activeTab)
   const openedOnLayout = useRef(false)
+  // On a phone the tab strip and the range bar scroll sideways: keep the
+  // selected entry in view instead of leaving it cut off past the edge.
+  const tabStripRef = useRef<HTMLDivElement>(null)
+  const rangeBarRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    for (const strip of [tabStripRef.current, rangeBarRef.current]) {
+      const active = strip?.querySelector<HTMLElement>('[data-active]')
+      if (!strip || !active || strip.scrollWidth <= strip.clientWidth) continue
+      const left = active.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft
+      if (left < strip.scrollLeft || left + active.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = left - (strip.clientWidth - active.offsetWidth) / 2
+      }
+    }
+  }, [activeTab, rangeKey])
   useEffect(() => {
     // The first saved report may be a plugin's: wait until the plugins are known too.
     if (!reportsLayout.ready || !pluginReportsSettled) return
@@ -861,12 +875,14 @@ export default function ReportsPage() {
                 page sideways. The group keeps the viewport width and scrolls
                 inside itself instead. */}
             <div
-              className="flex min-w-0 max-w-full items-center overflow-x-auto rounded-lg border border-border bg-card"
+              ref={rangeBarRef}
+              className="flex min-w-0 max-w-full items-center overflow-x-auto rounded-lg border border-border bg-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               data-testid="reports-range-bar"
             >
               {rangeOptions.map((opt) => (
                 <button
                   key={opt.key}
+                  data-active={rangeKey === opt.key || undefined}
                   onClick={() => { setRangeKey(opt.key); setPeriodOffset(0); setSelectedDate(null) }}
                   className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold transition-colors ${
                     rangeKey === opt.key
@@ -991,10 +1007,11 @@ export default function ReportsPage() {
       {/* Tab Bar */}
       {/* Every report shows: tabs wrap on wider screens, and scroll by swipe on a phone. */}
       <div className="flex items-start gap-1 mb-5 border-b border-border">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
+        <div ref={tabStripRef} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
         {shownTabs.map((tab) => (
           <button
             key={tab.key}
+            data-active={activeTab === tab.key || undefined}
             onClick={() => { if (tab.enabled) { openedOnLayout.current = true; handleSelectTab(tab.key) } }}
             disabled={!tab.enabled}
             className={`relative shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors ${
@@ -1160,11 +1177,11 @@ export default function ReportsPage() {
       {/* Flow (Sankey) */}
       {isMoneyMap && (
         <div className="bg-card rounded-xl border border-border shadow-sm mb-5">
-          <div className="px-5 pt-5 pb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold text-foreground">
+          <div className="px-5 pt-5 pb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="shrink-0 text-sm font-semibold text-foreground">
               {t('reports.moneyMap')}
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--chart-income)' }} />
                 <span className="text-[11px] text-muted-foreground">{t('reports.income')}</span>

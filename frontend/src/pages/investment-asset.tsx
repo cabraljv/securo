@@ -203,9 +203,9 @@ function Header({
           {title.slice(0, 2).toUpperCase()}
         </span>
       )}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-48">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+          <h1 className="max-w-full truncate text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
           <span className="rounded-full px-2 py-0.5 text-xs font-medium text-white" style={{ background: CLASS_COLORS[data.asset_class] }}>
             {t(`investments.classes.${data.asset_class}`)}
           </span>
@@ -225,8 +225,8 @@ function Header({
           </p>
         )}
       </div>
-      <div className="text-end">
-        <p className="text-2xl font-semibold tabular-nums text-foreground">{price(data.current_price)}</p>
+      <div className="w-full text-start sm:w-auto sm:text-end">
+        <p className="whitespace-nowrap text-2xl font-semibold tabular-nums text-foreground">{price(data.current_price)}</p>
         <p className="text-xs text-muted-foreground">
           {data.day_change_pct != null && (
             <span className={cn('me-2 tabular-nums', signClass(data.day_change_pct))}>{formatPct(data.day_change_pct, locale)}</span>
@@ -435,7 +435,7 @@ function Kpi({ label, value, valueClass, hint, children }: { label: string; valu
   return (
     <div className="bg-card rounded-xl border border-border p-4" title={hint}>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 text-xl font-semibold tabular-nums text-foreground', valueClass)}>{value}</p>
+      <p className={cn('mt-1 whitespace-nowrap text-xl font-semibold tabular-nums text-foreground', valueClass)}>{value}</p>
       <div className="mt-1 flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">{children}</div>
     </div>
   )

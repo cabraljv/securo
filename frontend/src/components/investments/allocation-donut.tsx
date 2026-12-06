@@ -67,7 +67,7 @@ export function AllocationDonut({ query, fmt, locale }: Props) {
         <p className="py-10 text-center text-sm text-muted-foreground">{t('investments.empty')}</p>
       ) : (
         <div className="grid items-center gap-4 sm:grid-cols-[200px_1fr]">
-          <div className="relative mx-auto aspect-square w-full max-w-[200px]">
+          <div className="relative mx-auto h-[200px] w-[200px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
