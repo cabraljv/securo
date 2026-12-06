@@ -290,3 +290,61 @@ async def test_generate_pending_skips_legacy_null_account(
     # Should not raise; should report 0 generated for the legacy row.
     count = await generate_pending(session, test_user.id, up_to=_date(2026, 4, 1))
     assert count == 0
+
+
+@pytest.mark.asyncio
+async def test_commitments_combine_history_installments_and_projections(
+    client, auth_headers, test_account, test_user, session,
+):
+    from app.models.transaction import Transaction
+
+    base = "/api/recurring-transactions"
+    response = await client.post(
+        base,
+        json={
+            "description": "Monthly bill",
+            "amount": 40,
+            "currency": "BRL",
+            "type": "debit",
+            "frequency": "monthly",
+            "start_date": "2026-01-31",
+            "end_date": "2026-03-31",
+            "account_id": str(test_account.id),
+            "skip_first": True,
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    schedule_id = response.json()["id"]
+    session.add_all([
+        Transaction(
+            user_id=test_user.id, account_id=test_account.id, description=description,
+            amount=40, currency="BRL", date=day, type="debit", source=source,
+            installment_number=number, total_installments=total,
+        )
+        for description, day, source, number, total in (
+            ("Recorded bill", date(2026, 1, 31), "recurring", None, None),
+            ("Card installment", date(2026, 2, 10), "sync", 2, 3),
+            ("Ordinary purchase", date(2026, 2, 11), "manual", None, None),
+        )
+    ])
+    await session.commit()
+
+    params = {"start": "2026-01-01", "end": "2026-05-01"}
+    response = await client.get(f"{base}/commitments", params=params, headers=auth_headers)
+    assert response.status_code == 200
+    history, installment, february, march = response.json()
+    assert history["status"] == "posted"
+    assert installment["installment_number"] == 2
+    assert installment["total_installments"] == 3
+    assert february["recurring_id"] == march["recurring_id"] == schedule_id
+    assert february["date"] == "2026-02-28"
+    assert march["date"] == "2026-03-31"
+    assert february["status"] == "projected"
+
+    response = await client.patch(f"{base}/{schedule_id}", json={"is_active": False}, headers=auth_headers)
+    assert response.status_code == 200
+    response = await client.get(f"{base}/commitments", params=params, headers=auth_headers)
+    assert [item["transaction_id"] for item in response.json()] == [
+        history["transaction_id"], installment["transaction_id"],
+    ]

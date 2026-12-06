@@ -53,3 +53,18 @@ class RecurringTransactionRead(BaseModel):
     fx_rate_used: Optional[float] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+class CommitmentRead(BaseModel):
+    recurring_id: Optional[uuid.UUID] = None
+    transaction_id: Optional[uuid.UUID] = None
+    account_id: Optional[uuid.UUID] = None
+    category_id: Optional[uuid.UUID] = None
+    description: str
+    amount: float
+    amount_primary: Optional[float] = None
+    currency: str
+    type: str
+    date: _Date
+    status: str
+    installment_number: Optional[int] = None
+    total_installments: Optional[int] = None

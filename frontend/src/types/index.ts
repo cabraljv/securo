@@ -213,6 +213,22 @@ export interface RecurringTransaction {
   fx_rate_used: number | null
 }
 
+export interface Commitment {
+  recurring_id: string | null
+  transaction_id: string | null
+  account_id: string | null
+  category_id: string | null
+  description: string
+  amount: number
+  amount_primary: number | null
+  currency: string
+  type: 'debit' | 'credit'
+  date: string
+  status: 'projected' | 'pending' | 'posted'
+  installment_number: number | null
+  total_installments: number | null
+}
+
 export interface ProjectedTransaction {
   recurring_id: string
   description: string
