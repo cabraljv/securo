@@ -30,11 +30,14 @@ from app.models.asset_value import AssetValue
 from app.schemas.investments import AssetIncomeCreate, AssetIncomeRead, AssetIncomeUpdate
 from app.services import asset_service, market_history_service
 from app.services.investment_classes import asset_class, is_investment, market_symbol
+from app.services.portfolio_snapshot_service import uses_ledger
 
 logger = logging.getLogger(__name__)
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0")
+# Days apart two ex dates of one holding can be and still be one payment
+_SAME_EVENT_DAYS = 5
 
 
 def _to_read(row: AssetIncome, asset: Optional[Asset]) -> AssetIncomeRead:
@@ -263,21 +266,27 @@ async def detect_dividends(session: AsyncSession, workspace_id: uuid.UUID) -> in
         )
     ).scalars():
         values[row.asset_id].append(row)
-    existing: set[tuple[uuid.UUID, date]] = {
-        (asset_id, ex)
-        for asset_id, ex in (
-            await session.execute(
-                select(AssetIncome.asset_id, AssetIncome.ex_date).where(
-                    AssetIncome.asset_id.in_(ids), AssetIncome.ex_date.is_not(None)
-                )
+    # Ex dates already recorded per holding. An imported provento carries the
+    # data com, the day before Yahoo's ex date (more over a weekend or a
+    # holiday), so a market event close to one is the same payment.
+    existing: dict[uuid.UUID, list[date]] = defaultdict(list)
+    for asset_id, ex in (
+        await session.execute(
+            select(AssetIncome.asset_id, AssetIncome.ex_date).where(
+                AssetIncome.asset_id.in_(ids), AssetIncome.ex_date.is_not(None)
             )
-        ).all()
-    }
+        )
+    ).all():
+        existing[asset_id].append(ex)
+
+    def recorded(asset_id: uuid.UUID, ex_date: date) -> bool:
+        return any(abs((ex_date - known).days) <= _SAME_EVENT_DAYS for known in existing[asset_id])
+
     written = 0
     for asset in assets:
         symbol = market_symbol(asset)
         asset_trades = trades.get(asset.id, [])
-        ledger = asset.connection_id is None and any(t.kind == "buy" for t in asset_trades)
+        ledger = uses_ledger(asset, asset_trades) and any(t.kind == "buy" for t in asset_trades)
         first_known: Optional[date]
         if ledger:
             first_known = min(t.date for t in asset_trades if t.kind == "buy")
@@ -288,7 +297,7 @@ async def detect_dividends(session: AsyncSession, workspace_id: uuid.UUID) -> in
             continue
         kind = "income" if asset_class(asset) == "fiis" else "dividend"
         for event in events.get(symbol, []):
-            if (asset.id, event.ex_date) in existing:
+            if recorded(asset.id, event.ex_date):
                 continue
             day_before = event.ex_date - timedelta(days=1)
             if day_before < first_known:
@@ -322,7 +331,7 @@ async def detect_dividends(session: AsyncSession, workspace_id: uuid.UUID) -> in
                     source="market",
                 )
             )
-            existing.add((asset.id, event.ex_date))
+            existing[asset.id].append(event.ex_date)
             written += 1
     if written:
         await session.commit()

@@ -402,3 +402,150 @@ def test_classes_from_tickers():
     assert asset_class(a(name="Tesouro Selic 2028", type="investment", external_metadata={"subtype": "TREASURY"})) == "treasury"
     assert market_symbol(a(name="VALE3", type="investment", external_metadata={"code": "VALE3", "subtype": "STOCK"})) == "VALE3.SA"
     assert market_symbol(a(name="CDB", type="investment", external_metadata={"subtype": "CDB"})) is None
+
+
+def _synced_stock(user, workspace, connection, code="ITUB4", units="150", **kw) -> Asset:
+    return Asset(
+        id=uuid.uuid4(), user_id=user.id, workspace_id=workspace.id, name=code,
+        type="investment", currency="BRL", valuation_method="manual", source="pluggy",
+        connection_id=connection.id, units=Decimal(units),
+        external_metadata={"type": "EQUITY", "subtype": "STOCK", "code": code}, **kw,
+    )
+
+
+@pytest.mark.asyncio
+async def test_synced_holding_with_matching_ledger_uses_its_trades(session, test_user, test_workspace, test_connection):
+    today = app_today()
+    d0 = today - timedelta(days=3)
+    asset = _synced_stock(test_user, test_workspace, test_connection)
+    session.add(asset)
+    await session.flush()
+    session.add_all(
+        [
+            # Imported history: 100 @ 30, then 50 @ 33; the provider reports 150
+            _trade(asset, "buy", d0, "100", "30"),
+            _trade(asset, "buy", d0 + timedelta(days=2), "50", "33"),
+            # The provider's only valuation, from the first sync
+            AssetValue(asset_id=asset.id, workspace_id=test_workspace.id, amount=Decimal("4950"), price=Decimal("33"), date=today, source="sync"),
+            *_closes("ITUB4.SA", d0, ["30", "33", "33", "33"]),
+        ]
+    )
+    await session.commit()
+
+    await portfolio_snapshot_service.rebuild(session, test_workspace.id)
+    rows = await _snapshots(session, test_workspace.id)
+    assert rows[0].date == d0  # from the first trade, not the first sync
+    assert rows[0].net_flow == Decimal("3000.00")
+    assert rows[1].quota == Decimal("1.1000000000")
+    assert rows[2].net_flow == Decimal("1650.00")
+    assert rows[-1].market_value == Decimal("4950.00")
+    assert rows[-1].invested == Decimal("4650.00")
+
+
+@pytest.mark.asyncio
+async def test_synced_holding_keeps_valuations_when_ledger_does_not_add_up(session, test_user, test_workspace, test_connection):
+    today = app_today()
+    d0 = today - timedelta(days=3)
+    asset = _synced_stock(test_user, test_workspace, test_connection, units="151")
+    session.add(asset)
+    await session.flush()
+    session.add_all(
+        [
+            _trade(asset, "buy", d0, "100", "30"),
+            _trade(asset, "buy", d0 + timedelta(days=2), "50", "33"),
+            AssetValue(asset_id=asset.id, workspace_id=test_workspace.id, amount=Decimal("4983"), price=Decimal("33"), date=today, source="sync"),
+        ]
+    )
+    await session.commit()
+
+    await portfolio_snapshot_service.rebuild(session, test_workspace.id)
+    rows = await _snapshots(session, test_workspace.id)
+    assert rows[0].date == today
+    assert rows[0].market_value == Decimal("4983.00")
+
+
+@pytest.mark.asyncio
+async def test_closed_synced_holding_with_ledger_sold_to_zero(session, test_user, test_workspace, test_connection):
+    today = app_today()
+    d0 = today - timedelta(days=3)
+    asset = _synced_stock(test_user, test_workspace, test_connection, units="100", sell_date=today)
+    session.add(asset)
+    await session.flush()
+    session.add_all([_trade(asset, "buy", d0, "100", "30"), _trade(asset, "sell", d0 + timedelta(days=1), "100", "31")])
+    await session.commit()
+
+    assert portfolio_snapshot_service.uses_ledger(asset, [_trade(asset, "buy", d0, "100", "30"), _trade(asset, "sell", d0, "100", "31")])
+    await portfolio_snapshot_service.rebuild(session, test_workspace.id)
+    rows = await _snapshots(session, test_workspace.id)
+    assert rows[0].date == d0
+    assert rows[1].net_flow == Decimal("-3100.00")
+    assert rows[-1].market_value == Decimal("0.00")
+
+
+def test_synced_tesouro_gets_its_td_symbol():
+    from app.providers.tesouro_direto import tesouro_symbol_for
+
+    def bond(name, maturity):
+        return Asset(
+            name=name, type="investment", currency="BRL", ticker=None, maturity_date=maturity,
+            external_metadata={"subtype": "TREASURY"},
+        )
+
+    assert market_symbol(bond("Tesouro IPCA+ 2029", date(2029, 5, 15))) == tesouro_symbol_for("Tesouro IPCA+", date(2029, 5, 15)).upper()
+    assert market_symbol(bond("Tesouro Selic 2028", date(2028, 3, 1))) == tesouro_symbol_for("Tesouro Selic", date(2028, 3, 1)).upper()
+    # Name and maturity disagree, or no year: no guess
+    assert market_symbol(bond("Tesouro IPCA+ 2035", date(2029, 5, 15))) is None
+    assert market_symbol(bond("NTN-B Princ - Tesouro IPCA 2029", date(2029, 5, 15))) is None
+    assert market_symbol(bond("Tesouro Selic 2028", None)) is None
+
+
+@pytest.mark.asyncio
+async def test_detect_dividends_skips_an_imported_provento_dated_on_the_data_com(session, test_user, test_workspace):
+    today = app_today()
+    d0 = today - timedelta(days=20)
+    asset = _market_asset(test_user, test_workspace, ticker="ITSA4.SA")
+    session.add(asset)
+    await session.flush()
+    data_com = d0 + timedelta(days=9)
+    session.add_all(
+        [
+            _trade(asset, "buy", d0, "100", "10"),
+            # Imported from another tracker, dated on the data com
+            AssetIncome(
+                workspace_id=test_workspace.id, asset_id=asset.id, kind="jcp", quantity=Decimal("100"),
+                amount_per_unit=Decimal("0.2"), gross_amount=Decimal("20"), tax_withheld=Decimal("3"),
+                amount=Decimal("17"), currency="BRL", ex_date=data_com, pay_date=today, source="manual",
+            ),
+            # Yahoo's ex date for the same payment is the next business day
+            MarketDividend(symbol="ITSA4.SA", ex_date=data_com + timedelta(days=3), amount=Decimal("0.2"), currency="BRL", source="yahoo"),
+            # A different payment, weeks away, is still detected
+            MarketDividend(symbol="ITSA4.SA", ex_date=d0 + timedelta(days=1), amount=Decimal("0.1"), currency="BRL", source="yahoo"),
+        ]
+    )
+    await session.commit()
+
+    assert await income_service.detect_dividends(session, test_workspace.id) == 1
+    rows = (await session.execute(select(AssetIncome).where(AssetIncome.source == "market"))).scalars().all()
+    assert [r.ex_date for r in rows] == [d0 + timedelta(days=1)]
+
+
+@pytest.mark.asyncio
+async def test_detect_dividends_counts_a_synced_holdings_imported_ledger(session, test_user, test_workspace, test_connection):
+    today = app_today()
+    d0 = today - timedelta(days=20)
+    asset = _synced_stock(test_user, test_workspace, test_connection, code="BBAS3", units="60")
+    session.add(asset)
+    await session.flush()
+    session.add_all(
+        [
+            _trade(asset, "buy", d0, "100", "20"),
+            _trade(asset, "sell", d0 + timedelta(days=5), "40", "20"),
+            MarketDividend(symbol="BBAS3.SA", ex_date=d0 + timedelta(days=3), amount=Decimal("0.5"), currency="BRL", source="yahoo"),
+        ]
+    )
+    await session.commit()
+
+    # No sync valuation yet, but the ledger knows 100 shares were held
+    assert await income_service.detect_dividends(session, test_workspace.id) == 1
+    row = (await session.execute(select(AssetIncome))).scalar_one()
+    assert row.quantity == Decimal("100")
