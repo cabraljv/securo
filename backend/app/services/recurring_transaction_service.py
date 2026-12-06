@@ -17,11 +17,13 @@ from app.models.recurring_transaction import RecurringTransaction
 from app.models.transaction import Transaction
 from app.models.user import User
 from app.schemas.recurring_transaction import (
+    CommitmentRead,
     RecurringMonthSummary,
     RecurringTransactionCreate,
     RecurringTransactionUpdate,
 )
 from app.services import category_line_service, category_service, recurring_match_service
+from app.services._query_filters import is_not_ignored, is_not_transfer
 from app.services.credit_card_service import apply_effective_date
 from app.services.fx_rate_service import (
     convert_or_none,
@@ -894,3 +896,80 @@ async def _generate_pending(
 
     await session.commit()
     return count
+
+
+async def get_commitments(
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    start: date,
+    end: date | None,
+    primary_currency: str,
+) -> list[CommitmentRead]:
+    end = end or _advance_months(start.replace(day=1), 6, 1)
+    schedules = (await session.scalars(
+        select(RecurringTransaction)
+        .join(Account, RecurringTransaction.account_id == Account.id)
+        .where(
+            RecurringTransaction.workspace_id == workspace_id,
+            RecurringTransaction.is_active == True,
+            Account.is_closed == False,
+        )
+        .options(selectinload(RecurringTransaction.category))
+    )).all()
+    result = await session.execute(
+        select(Transaction)
+        .join(Account, Transaction.account_id == Account.id)
+        .where(
+            Transaction.workspace_id == workspace_id,
+            Transaction.date >= start,
+            Transaction.date < end,
+            Account.is_closed == False,
+            is_not_ignored(Transaction.category_id),
+            is_not_transfer(Transaction.category_id),
+            or_(Transaction.recurring_transaction_id.is_not(None),
+                Transaction.source == "recurring", Transaction.total_installments > 1),
+        )
+    )
+    rows = result.scalars().all()
+    linked_dates = {(tx.recurring_transaction_id, tx.date) for tx in rows}
+    rates: dict[tuple[str, date], Decimal | None] = {}
+
+    async def converted(amount: Decimal, currency: str, day: date) -> Decimal | None:
+        if currency == primary_currency:
+            return None
+        key = (currency, day.replace(day=1))
+        if key not in rates:
+            _, rates[key] = await convert_or_none(
+                session, Decimal("1"), currency, primary_currency, key[1],
+            )
+        rate = rates[key]
+        return (amount * rate).quantize(Decimal("0.01")) if rate is not None else None
+
+    items = [
+        CommitmentRead(
+            recurring_id=tx.recurring_transaction_id, transaction_id=tx.id,
+            account_id=tx.account_id, category_id=tx.category_id, description=tx.description,
+            amount=tx.amount, amount_primary=await converted(tx.amount, tx.currency, tx.date),
+            currency=tx.currency, type=tx.type, date=tx.date, status=tx.status,
+            installment_number=tx.installment_number, total_installments=tx.total_installments,
+        )
+        for tx in rows
+    ]
+    for schedule in schedules:
+        if schedule.category and (schedule.category.is_ignored or schedule.category.treat_as_transfer):
+            continue
+        for day in get_occurrences_in_range(
+            schedule.next_occurrence, schedule.frequency, schedule.end_date, start, end,
+            intended_day=schedule.day_of_month or schedule.start_date.day,
+            weekend_adjustment=schedule.weekend_adjustment,
+        ):
+            if (schedule.id, day) in linked_dates:
+                continue
+            items.append(CommitmentRead(
+                recurring_id=schedule.id, account_id=schedule.account_id,
+                category_id=schedule.category_id, description=schedule.description,
+                amount=schedule.amount,
+                amount_primary=await converted(schedule.amount, schedule.currency, day),
+                currency=schedule.currency, type=schedule.type, date=day, status="projected",
+            ))
+    return sorted(items, key=lambda item: (item.date, item.description.casefold()))

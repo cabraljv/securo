@@ -70,6 +70,7 @@ import type {
   InvoiceSettings,
   InvoiceSummary,
   RecurringTransaction,
+  Commitment,
   RecurringPriceChange,
   RecurringPriceChangeHistory,
   RecurringMonthSummary,
@@ -1623,6 +1624,11 @@ export const reconciliation = {
 }
 
 export const recurring = {
+  commitments: async (start: string, end: string): Promise<Commitment[]> => {
+    const { data } = await api.get('/recurring-transactions/commitments', { params: { start, end } })
+    return data
+  },
+
   list: async (): Promise<RecurringTransaction[]> => {
     const { data } = await api.get('/recurring-transactions')
     return data
