@@ -5570,6 +5570,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Kaufen",
+        "sell": "Verkaufen",
+        "title": "Neue Transaktion · {{asset}}",
+        "syncedHint": "Von der Bank synchronisiert: Erfasse die Transaktion, damit deine Transaktionen die von der Bank gemeldete Stückzahl ergeben, sonst nutzt der Verlauf wieder die Werte der Bank."
       }
     }
   }

@@ -35,7 +35,7 @@ from app.schemas.investments import (
     PositionPoint,
     PricePoint,
 )
-from app.services import asset_service, income_service, investments_service
+from app.services import asset_service, asset_transaction_service, income_service, investments_service
 from app.services.investment_classes import asset_class, market_symbol
 from app.services.portfolio_snapshot_service import uses_ledger
 
@@ -247,7 +247,12 @@ async def analytics(
 
     buys = [t for t in trades if t.kind == "buy"]
     first_trade = buys[0].date if buys else (position[0].date if position else None)
-    total_bought = sum((Decimal(t.quantity) * Decimal(t.price) + Decimal(t.fee or 0) for t in buys), ZERO) or None
+    # Only a ledger that adds up to the position states what was paid for it.
+    total_bought = (
+        sum((Decimal(t.quantity) * Decimal(t.price) + Decimal(t.fee or 0) for t in buys), ZERO) or None
+        if ledger
+        else None
+    )
 
     income_rows = await income_service.list_incomes(session, workspace_id, asset_id=asset.id)
     received = [r for r in income_rows if r.pay_date <= today]
@@ -295,6 +300,8 @@ async def analytics(
         logo_url=asset.logo_url,
         synced=asset.connection_id is not None,
         is_archived=asset.is_archived,
+        # Fork: the asset page offers buy/sell where the API takes them by hand.
+        can_trade=not asset.is_archived and asset_transaction_service.accepts_hand_trades(asset),
         closed=closed,
         sell_date=asset.sell_date,
         maturity_date=asset.maturity_date,

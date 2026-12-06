@@ -314,9 +314,34 @@ def split_not_allowed(asset: Asset) -> bool:
     return asset.valuation_method != "market_price" or asset.connection_id is not None
 
 
-def _raise_if_synced(asset: Asset) -> None:
+def ledger_adds_up(ledger_units: Decimal, reported_units) -> bool:
+    """Fork: whether a ledger's units are the ones the bank reports (same
+    tolerance as the investments tab's `uses_ledger`)."""
+    reported = _d(reported_units)
+    largest = max(abs(_d(ledger_units)), abs(reported))
+    return abs(_d(ledger_units) - reported) <= max(Decimal("0.0001"), largest * Decimal("0.000001"))
+
+
+def accepts_hand_trades(asset: Asset) -> bool:
+    """Fork: whether buys and sells can be typed for this holding."""
+    from app.services.investment_classes import market_symbol
+
+    return asset.connection_id is None or market_symbol(asset) is not None
+
+
+def _raise_if_synced(asset: Asset, *, market_priced_ok: bool = False) -> None:
     """A synced holding's position is its provider's: a trade typed here would
-    replace it with whatever this ledger adds up to."""
+    replace it with whatever this ledger adds up to.
+
+    Fork: one that trades on a market (B3 stocks, FIIs, ETFs, Tesouro: it
+    has a market symbol) takes trades by hand all the same
+    (`market_priced_ok`). `recompute_and_cache` keeps the units the bank
+    reports, and the investments tab builds the history from the ledger once
+    it adds up to them, so recording each buy and sell is what keeps that
+    history; a CDB or other fixed income stays closed to them.
+    """
+    if market_priced_ok and accepts_hand_trades(asset):
+        return
     if asset.connection_id is not None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -442,6 +467,12 @@ async def recompute_and_cache(
     )
     txs = list(result.scalars().all())
     pos = _recompute(txs)
+    if keeps_units and not ledger_adds_up(pos["units"], reported_units):
+        # Fork: a synced holding takes trades by hand, and until they add up
+        # to what the bank reports (a buy recorded before the bank shows it,
+        # or a ledger that starts mid-way) its cost isn't theirs to state.
+        # The sync replays this once the units match.
+        return
 
     asset.units = reported_units if keeps_units else pos["units"]
     asset.average_price = pos["average_price"]
@@ -660,7 +691,7 @@ async def add_transaction(
         _raise_if_split_not_allowed(asset)
         _raise_if_split_in_future(data.date)
     else:
-        _raise_if_synced(asset)
+        _raise_if_synced(asset, market_priced_ok=True)
     new_tx = AssetTransaction(
         asset_id=asset.id,
         workspace_id=workspace_id,
@@ -723,7 +754,7 @@ async def update_transaction(
         return None
     fields = data.model_dump(exclude_unset=True)
     if fields.keys() - {"notes"}:
-        _raise_if_synced(asset)
+        _raise_if_synced(asset, market_priced_ok=True)
     kind = fields.get("kind", tx.kind)
     if fields.get("quantity") is not None and kind != "split":
         # The checks below and the row that is written have to hold the same

@@ -257,6 +257,7 @@ class AssetAnalyticsRead(BaseModel):
     logo_url: Optional[str] = None
     synced: bool = False
     is_archived: bool = False
+    can_trade: bool = False
     closed: bool = False
     sell_date: Optional[date] = None
     maturity_date: Optional[date] = None

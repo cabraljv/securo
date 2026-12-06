@@ -5590,6 +5590,12 @@
         "1y": "1A",
         "2y": "2A",
         "5y": "5A"
+      },
+      "trade": {
+        "buy": "Comprar",
+        "sell": "Vender",
+        "title": "Nova operação · {{asset}}",
+        "syncedHint": "Sincronizado pelo banco: registe a operação para que a soma das operações coincida com a quantidade indicada pelo banco; caso contrário o histórico volta a usar os valores do banco."
       }
     }
   }

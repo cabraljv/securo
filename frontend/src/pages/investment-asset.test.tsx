@@ -3,15 +3,26 @@
  * proventos with dividend yield, and the stored fundamentals.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import InvestmentAssetPage from '@/pages/investment-asset'
 import { formatFundamental } from '@/lib/asset-fundamentals'
 import { renderWithProviders } from '@/test/utils'
 import type { InvestmentAssetAnalytics } from '@/types'
 
-const api = vi.hoisted(() => ({ investments: { asset: vi.fn() } }))
-vi.mock('@/lib/api', () => ({ investments: api.investments }))
+const api = vi.hoisted(() => ({
+  investments: { asset: vi.fn(), rebuild: vi.fn() },
+  assets: { addTransaction: vi.fn() },
+}))
+vi.mock('@/lib/api', () => ({ investments: api.investments, assets: api.assets }))
+vi.mock('@/hooks/use-timezone', () => ({ useEffectiveTimezone: () => 'UTC' }))
+vi.mock('@/lib/date-utils', async (orig) => ({
+  ...(await orig<typeof import('@/lib/date-utils')>()),
+  todayInTimezone: () => '2026-12-06',
+}))
+const workspace = vi.hoisted(() => ({ canWrite: true }))
+vi.mock('@/contexts/workspace-context', () => ({ useWorkspace: () => workspace }))
 vi.mock('@/hooks/use-display-locale', () => ({
   useDisplayLocale: () => 'en-US',
   useDateLocale: () => 'en-US',
@@ -28,7 +39,7 @@ vi.mock('@/hooks/use-privacy-mode', () => ({
 function analytics(overrides: Partial<InvestmentAssetAnalytics> = {}): InvestmentAssetAnalytics {
   return {
     asset_id: 'a1', name: 'Petrobras PN', ticker: 'PETR4', symbol: 'PETR4.SA', asset_class: 'stocks_br',
-    currency: 'BRL', display_currency: 'BRL', logo_url: null, synced: true, is_archived: false, closed: false,
+    currency: 'BRL', display_currency: 'BRL', logo_url: null, synced: true, is_archived: false, can_trade: true, closed: false,
     sell_date: null, maturity_date: null, issuer: null, rate: null, wallet: 'XP',
     quantity: '100', average_price: '30.00', current_price: '36.00', price_date: '2026-12-04', day_change_pct: 0.012,
     value: '3600.00', value_display: '3600.00', weight: 0.1, invested: '3000.00', gain: '600.00', gain_pct: 0.2,
@@ -53,6 +64,9 @@ function analytics(overrides: Partial<InvestmentAssetAnalytics> = {}): Investmen
 beforeEach(() => {
   vi.clearAllMocks()
   privacy.on = false
+  workspace.canWrite = true
+  api.investments.rebuild.mockResolvedValue({ rows: 0, dividends_detected: 0 })
+  api.assets.addTransaction.mockResolvedValue({})
   api.investments.asset.mockResolvedValue(analytics())
 })
 
@@ -90,6 +104,36 @@ describe('InvestmentAssetPage', () => {
     await screen.findByRole('heading', { name: 'PETR4' })
     expect(screen.queryByText('R$3,600.00')).not.toBeInTheDocument()
     expect(screen.getAllByText('R$36.00').length).toBeGreaterThan(0)
+  })
+})
+
+describe('InvestmentAssetPage trades', () => {
+  it('records a buy from the asset page and rebuilds the snapshots', async () => {
+    const user = userEvent.setup()
+    render()
+    await user.click(await screen.findByRole('button', { name: /^Buy$/ }))
+    await user.type(screen.getByLabelText('Quantity'), '10')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(api.assets.addTransaction).toHaveBeenCalledWith('a1', {
+        kind: 'buy', quantity: 10, price: 36, fee: 0, date: '2026-12-06',
+      }),
+    )
+    await waitFor(() => expect(api.investments.rebuild).toHaveBeenCalled())
+  })
+
+  it('hides the trade buttons where the API refuses trades by hand', async () => {
+    api.investments.asset.mockResolvedValue(analytics({ can_trade: false }))
+    render()
+    await screen.findByRole('heading', { name: 'PETR4' })
+    expect(screen.queryByRole('button', { name: /^Sell$/ })).not.toBeInTheDocument()
+  })
+
+  it('hides the trade buttons without write access', async () => {
+    workspace.canWrite = false
+    render()
+    await screen.findByRole('heading', { name: 'PETR4' })
+    expect(screen.queryByRole('button', { name: /^Buy$/ })).not.toBeInTheDocument()
   })
 })
 

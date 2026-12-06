@@ -5745,6 +5745,12 @@
         "1y": "1Y",
         "2y": "2Y",
         "5y": "5Y"
+      },
+      "trade": {
+        "buy": "Kup",
+        "sell": "Sprzedaj",
+        "title": "Nowa transakcja · {{asset}}",
+        "syncedHint": "Synchronizowane z bankiem: zapisz transakcję, aby suma transakcji zgadzała się z liczbą jednostek z banku, inaczej historia wróci do wartości z banku."
       }
     }
   }

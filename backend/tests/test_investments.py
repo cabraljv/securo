@@ -585,6 +585,7 @@ async def test_api_asset_page(client, auth_headers, session, test_user, test_wor
     body = r.json()
     assert body["ticker"] == "PETR4.SA" and body["symbol"] == "PETR4.SA"
     assert body["asset_class"] == "stocks_br"
+    assert body["can_trade"] is True
     assert len(body["prices"]) == 400
     assert [t["kind"] for t in body["trades"]] == ["buy", "sell"]
     # Position: 6 units at the last close, cost 6 x 12 by average cost
@@ -684,3 +685,25 @@ def test_yahoo_fundamentals_keeps_known_fields(monkeypatch):
     assert data["trailingPE"] == 5.25 and data["sector"] == "Energy"
     assert len(data["longBusinessSummary"]) == 700
     assert "somethingElse" not in data and "beta" not in data
+
+
+async def test_asset_page_offers_trades_only_where_the_api_takes_them(
+    client, auth_headers, session, test_user, test_workspace, test_connection
+):
+    """Fork: a synced B3 stock takes buys and sells by hand; a synced CDB doesn't."""
+    stock = Asset(
+        user_id=test_user.id, workspace_id=test_workspace.id, name="WEGE3", type="investment",
+        currency="BRL", units=Decimal("100"), valuation_method="manual",
+        connection_id=test_connection.id, source="test", external_id="h-wege",
+    )
+    cdb = Asset(
+        user_id=test_user.id, workspace_id=test_workspace.id, name="CDB Banco X", type="investment",
+        currency="BRL", units=Decimal("1"), valuation_method="manual",
+        connection_id=test_connection.id, source="test", external_id="h-cdb",
+    )
+    session.add_all([stock, cdb])
+    await session.commit()
+    for asset, expected in ((stock, True), (cdb, False)):
+        resp = await client.get(f"/api/investments/assets/{asset.id}", headers=auth_headers)
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["can_trade"] is expected, asset.name

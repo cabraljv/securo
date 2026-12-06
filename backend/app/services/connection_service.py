@@ -1222,6 +1222,10 @@ async def _sync_holdings(
                 retry_unresolved=retry_unresolved_trades,
             )
 
+    # Fork: trades typed by hand on a synced holding set its cost once they
+    # add up to the units the bank reports now.
+    await _replay_hand_ledgers(session, synced_assets)
+
     # Sync owns its wallets: drop any it emptied by re-attribution above
     # (e.g. the single connection-named wallet that predates per-institution
     # ones). Wallets still holding assets — or used this run — are kept, and
@@ -1686,6 +1690,32 @@ async def _upsert_asset_from_holding(
     if holding.maturity_date:
         asset.maturity_date = holding.maturity_date
     return asset
+
+
+async def _replay_hand_ledgers(session: AsyncSession, synced_assets: dict[str, Asset]) -> None:
+    """Fork: recompute the cost of the synced holdings that carry trades
+    entered by hand or imported. `recompute_and_cache` keeps the reported
+    units and leaves the cost alone while the ledger doesn't add up to them."""
+    from app.services.asset_transaction_service import recompute_and_cache
+
+    by_id = {asset.id: asset for asset in synced_assets.values() if asset.units}
+    if not by_id:
+        return
+    await session.flush()
+    with_ledger = set(
+        (
+            await session.execute(
+                select(AssetTransaction.asset_id)
+                .where(
+                    AssetTransaction.asset_id.in_(list(by_id)),
+                    AssetTransaction.source.in_(("manual", "import")),
+                )
+                .distinct()
+            )
+        ).scalars()
+    )
+    for asset_id in with_ledger:
+        await recompute_and_cache(session, by_id[asset_id])
 
 
 async def _ensure_historical_seed(
