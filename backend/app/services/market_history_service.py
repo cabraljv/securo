@@ -25,7 +25,7 @@ from app.core.config import get_settings
 from app.models.asset import Asset
 from app.models.asset_transaction import AssetTransaction
 from app.models.asset_value import AssetValue
-from app.models.market_data import MarketDividend, MarketPrice
+from app.models.market_data import MarketDividend, MarketFundamentals, MarketPrice
 from app.providers import market_history
 from app.providers.tesouro_direto import (
     TesouroDiretoProvider,
@@ -192,6 +192,43 @@ async def _refresh_tesouro(session: AsyncSession, symbols: dict[str, date]) -> i
     for symbol, closes in rows.items():
         written += await _upsert_closes(session, symbol, "BRL", "tesouro", closes)
     return written
+
+
+async def refresh_fundamentals(session: AsyncSession, symbols: Iterable[str]) -> dict[str, int]:
+    """Store today's Yahoo fundamentals of each symbol, once a day.
+
+    Tesouro bonds have none. A symbol Yahoo knows nothing about keeps an empty
+    row, so the page can tell "no data" from "not fetched yet"; one failing
+    never stops the rest, and the next run retries it.
+    """
+    stats = {"symbols": 0, "failed": 0}
+    today = app_today()
+    wanted = sorted({s.upper() for s in symbols if s and not is_tesouro_symbol(s)})
+    if not wanted:
+        return stats
+    stored = {
+        row.symbol: row
+        for row in (
+            await session.execute(select(MarketFundamentals).where(MarketFundamentals.symbol.in_(wanted)))
+        ).scalars()
+    }
+    for symbol in wanted:
+        row = stored.get(symbol)
+        if row is not None and row.as_of >= today:
+            continue
+        try:
+            data = await market_history.yahoo_fundamentals(symbol)
+        except market_history.MarketHistoryError as exc:
+            stats["failed"] += 1
+            logger.warning("Fundamentals refresh failed for %s: %s", symbol, exc)
+            continue
+        if row is None:
+            session.add(MarketFundamentals(symbol=symbol, as_of=today, data=data))
+        else:
+            row.as_of, row.data = today, data
+        await session.commit()
+        stats["symbols"] += 1
+    return stats
 
 
 async def refresh_symbols(session: AsyncSession, symbols: dict[str, date]) -> dict[str, int]:

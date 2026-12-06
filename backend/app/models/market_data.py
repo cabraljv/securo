@@ -11,7 +11,7 @@ from datetime import date as _date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from sqlalchemy import Date, DateTime, Integer, Numeric, String, UniqueConstraint, func
+from sqlalchemy import JSON, Date, DateTime, Integer, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -77,3 +77,23 @@ class IndexValue(Base):
     value: Mapped[Decimal] = mapped_column(Numeric(precision=20, scale=10))
     kind: Mapped[str] = mapped_column(String(16))  # rate_daily, rate_monthly, level
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MarketFundamentals(Base):
+    """What Yahoo says about a symbol today: valuation, profitability, size (fork).
+
+    One row per symbol, replaced by the daily market-history job. ``data`` keeps
+    only the fields the asset page shows (see ``market_history.FUNDAMENTAL_FIELDS``),
+    each a number or a short text; the page reads it as is and never asks Yahoo.
+    """
+
+    __tablename__ = "market_fundamentals"
+    __table_args__ = (UniqueConstraint("symbol", name="uq_market_fundamentals_symbol"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    symbol: Mapped[str] = mapped_column(String(48))
+    as_of: Mapped[_date] = mapped_column(Date)
+    data: Mapped[dict] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

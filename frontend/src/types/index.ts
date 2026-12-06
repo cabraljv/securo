@@ -3328,6 +3328,70 @@ export interface AssetIncome {
   notes: string | null
 }
 
+/** The asset page (fork): one holding's position, prices, returns, proventos and fundamentals. */
+export interface InvestmentAssetAnalytics {
+  asset_id: string
+  name: string
+  ticker: string | null
+  symbol: string | null
+  asset_class: InvestmentAssetClass
+  currency: string
+  display_currency: InvestmentCurrency
+  logo_url: string | null
+  synced: boolean
+  is_archived: boolean
+  closed: boolean
+  sell_date: string | null
+  maturity_date: string | null
+  issuer: string | null
+  rate: string | null
+  wallet: string | null
+  quantity: Num | null
+  average_price: Num | null
+  current_price: Num | null
+  price_date: string | null
+  day_change_pct: number | null
+  value: Num | null
+  value_display: Num | null
+  weight: number | null
+  invested: Num | null
+  gain: Num | null
+  gain_pct: number | null
+  realized_gain: Num | null
+  total_bought: Num | null
+  total_return: Num | null
+  total_return_pct: number | null
+  first_trade_date: string | null
+  holding_days: number | null
+  income_received: Num
+  income_received_gross: Num
+  income_12m: Num
+  income_upcoming: Num
+  yield_on_cost_12m: number | null
+  dy_12m: number | null
+  dividends_per_share_12m: Num | null
+  dividend_years: { year: number; per_share: Num; yield_pct: number | null }[]
+  dividend_events: { ex_date: string; amount: Num }[]
+  price_returns: Partial<Record<'1m' | '3m' | '6m' | '12m' | 'ytd' | 'since_first_trade', number | null>>
+  risk: { volatility_12m: number | null; max_drawdown_12m: number | null; high_52w: Num | null; low_52w: Num | null }
+  prices: { date: string; close: Num }[]
+  position: { date: string; value: Num; invested: Num | null }[]
+  trades: {
+    date: string
+    kind: 'buy' | 'sell' | 'split'
+    quantity: Num | null
+    price: Num | null
+    total: Num | null
+    old_units: number | null
+    new_units: number | null
+    source: string
+    notes: string | null
+  }[]
+  incomes: AssetIncome[]
+  fundamentals: Record<string, number | string> | null
+  fundamentals_as_of: string | null
+}
+
 export interface AssetIncomeInput {
   asset_id: string
   kind: IncomeKind

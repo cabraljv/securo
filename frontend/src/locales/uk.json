@@ -5518,6 +5518,145 @@
       "unitPrice": "Ціна за одиницю",
       "amount": "Сума",
       "automatic": "автоматично"
+    },
+    "asset": {
+      "back": "Назад до портфеля",
+      "closed": "Закрита",
+      "maturity": "Погашення {{date}}",
+      "priceDate": "Ціна на {{date}}",
+      "noHistory": "Для цього активу ще немає історії.",
+      "kpi": {
+        "position": "Позиція",
+        "units": "{{n}} шт.",
+        "weight": "{{pct}} портфеля",
+        "invested": "Вкладено",
+        "average": "Середня ціна {{price}}",
+        "totalBought": "Усього куплено {{value}}",
+        "result": "Результат",
+        "realized": "Реалізовано {{value}}",
+        "totalReturn": "Повна дохідність",
+        "totalReturnHint": "Результат плюс отримані виплати відносно всіх купівель",
+        "since": "З {{date}} · {{n}} дн."
+      },
+      "chart": {
+        "price": "Ціна",
+        "position": "Позиція",
+        "average": "Середня ціна",
+        "series": {
+          "close": "Закриття",
+          "buy": "Купівля",
+          "sell": "Продаж",
+          "value": "Вартість",
+          "invested": "Вкладено"
+        }
+      },
+      "returns": {
+        "title": "Дохідність за ціною",
+        "none": "Ще недостатньо історії цін.",
+        "hint": "Лише зміна ціни, без виплат.",
+        "since_first_trade": "З 1-ї купівлі",
+        "ytd": "З початку року",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Ризик (12 місяців)",
+        "volatility": "Волатильність (річна)",
+        "drawdown": "Макс. просідання",
+        "high": "Макс. за 52 тиж.",
+        "low": "Мін. за 52 тиж."
+      },
+      "dividends": {
+        "title": "Виплати та дивідендна дохідність",
+        "dy12m": "Див. дохідність (12 міс.)",
+        "dyHint": "Виплати на одиницю за 12 місяців до поточної ціни",
+        "perShare12m": "На одиницю (12 міс.)",
+        "yieldOnCost": "Дохідність на вкладення (12 міс.)",
+        "yieldOnCostHint": "Виплати за 12 місяців до вкладеної суми",
+        "received12m": "Отримано (12 міс.)",
+        "receivedTotal": "Отримано (усього)",
+        "upcoming": "Очікуються",
+        "none": "Для цього активу немає виплат.",
+        "byYear": "На одиницю за роками",
+        "yield": "Дохідність",
+        "perShare": "На одиницю",
+        "net": "Нетто"
+      },
+      "fundamentals": {
+        "title": "Показники",
+        "asOf": "Оновлено {{date}}",
+        "none": "Для цього активу немає показників.",
+        "pending": "Показники з'являться після наступного щоденного оновлення ринку.",
+        "about": "Про компанію",
+        "source": "Джерело: Yahoo Finance, оновлюється раз на день.",
+        "sections": {
+          "valuation": "Оцінка",
+          "profitability": "Рентабельність",
+          "dividends": "Дивіденди",
+          "health": "Фінансове здоров'я",
+          "fund": "Фонд",
+          "market": "Ринок"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Угоди ({{n}})",
+        "price": "Ціна",
+        "total": "Разом",
+        "notes": "Нотатки"
+      },
+      "ranges": {
+        "all": "Усе",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

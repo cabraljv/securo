@@ -5641,6 +5641,145 @@
       "unitPrice": "Cena za kus",
       "amount": "Suma",
       "automatic": "automaticky"
+    },
+    "asset": {
+      "back": "Späť na portfólio",
+      "closed": "Uzavreté",
+      "maturity": "Splatnosť {{date}}",
+      "priceDate": "Cena k {{date}}",
+      "noHistory": "Pre toto aktívum zatiaľ nie je história.",
+      "kpi": {
+        "position": "Pozícia",
+        "units": "{{n}} ks",
+        "weight": "{{pct}} portfólia",
+        "invested": "Investované",
+        "average": "Priemerná cena {{price}}",
+        "totalBought": "Spolu nakúpené {{value}}",
+        "result": "Výsledok",
+        "realized": "Realizované {{value}}",
+        "totalReturn": "Celkový výnos",
+        "totalReturnHint": "Výsledok plus prijaté výplaty voči všetkým nákupom",
+        "since": "Od {{date}} · {{n}} d"
+      },
+      "chart": {
+        "price": "Cena",
+        "position": "Pozícia",
+        "average": "Priemerná cena",
+        "series": {
+          "close": "Záver",
+          "buy": "Nákup",
+          "sell": "Predaj",
+          "value": "Hodnota",
+          "invested": "Investované"
+        }
+      },
+      "returns": {
+        "title": "Cenový výnos",
+        "none": "Zatiaľ málo cenovej histórie.",
+        "hint": "Len zmena ceny, bez výplat.",
+        "since_first_trade": "Od 1. nákupu",
+        "ytd": "Od začiatku roka",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Riziko (12 mesiacov)",
+        "volatility": "Volatilita (ročná)",
+        "drawdown": "Max. prepad",
+        "high": "Max. 52 týždňov",
+        "low": "Min. 52 týždňov"
+      },
+      "dividends": {
+        "title": "Výplaty a dividendový výnos",
+        "dy12m": "Div. výnos (12 m)",
+        "dyHint": "Výplaty na kus za 12 mesiacov voči aktuálnej cene",
+        "perShare12m": "Na kus (12 m)",
+        "yieldOnCost": "Výnos z nákladov (12 m)",
+        "yieldOnCostHint": "Výplaty za 12 mesiacov voči investovanej sume",
+        "received12m": "Prijaté (12 m)",
+        "receivedTotal": "Prijaté (spolu)",
+        "upcoming": "Nadchádzajúce",
+        "none": "Pre toto aktívum nie sú žiadne výplaty.",
+        "byYear": "Na kus za rok",
+        "yield": "Výnos",
+        "perShare": "Na kus",
+        "net": "Čistý"
+      },
+      "fundamentals": {
+        "title": "Ukazovatele",
+        "asOf": "Aktualizované {{date}}",
+        "none": "Pre toto aktívum nie sú ukazovatele.",
+        "pending": "Ukazovatele prídu s ďalšou dennou aktualizáciou trhu.",
+        "about": "O spoločnosti",
+        "source": "Zdroj: Yahoo Finance, aktualizované raz denne.",
+        "sections": {
+          "valuation": "Ocenenie",
+          "profitability": "Ziskovosť",
+          "dividends": "Dividendy",
+          "health": "Finančné zdravie",
+          "fund": "Fond",
+          "market": "Trh"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Obchody ({{n}})",
+        "price": "Cena",
+        "total": "Spolu",
+        "notes": "Poznámky"
+      },
+      "ranges": {
+        "all": "Všetko",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

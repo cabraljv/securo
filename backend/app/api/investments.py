@@ -16,6 +16,7 @@ from app.core.module_gate import require_module
 from app.core.workspace_context import WorkspaceContext, current_workspace, current_writable_workspace
 from app.schemas.investments import (
     AllocationRead,
+    AssetAnalyticsRead,
     AssetIncomeCreate,
     AssetIncomeRead,
     AssetIncomeUpdate,
@@ -27,7 +28,7 @@ from app.schemas.investments import (
     RebuildRead,
     ReturnsRead,
 )
-from app.services import income_service, investments_service
+from app.services import asset_analytics_service, income_service, investments_service
 from app.services.module_service import ModuleId
 
 router = APIRouter(
@@ -116,6 +117,17 @@ async def get_holdings(
     session: AsyncSession = Depends(get_async_session),
 ) -> HoldingsRead:
     return await investments_service.holdings(session, ctx.id, currency, group_id=group_id)
+
+
+@router.get("/assets/{asset_id}", response_model=AssetAnalyticsRead)
+async def get_asset_analytics(
+    asset_id: uuid.UUID,
+    currency: Currency = "BRL",
+    ctx: WorkspaceContext = Depends(current_workspace),
+    session: AsyncSession = Depends(get_async_session),
+) -> AssetAnalyticsRead:
+    """One holding's page: position, price history, returns, risk, proventos and fundamentals."""
+    return await asset_analytics_service.analytics(session, ctx.id, asset_id, currency)
 
 
 @router.get("/income", response_model=IncomeRead)

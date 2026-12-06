@@ -5478,6 +5478,145 @@
       "unitPrice": "מחיר ליחידה",
       "amount": "סכום",
       "automatic": "אוטומטי"
+    },
+    "asset": {
+      "back": "חזרה לתיק",
+      "closed": "סגור",
+      "maturity": "פירעון {{date}}",
+      "priceDate": "מחיר ב-{{date}}",
+      "noHistory": "עדיין אין היסטוריה לנכס זה.",
+      "kpi": {
+        "position": "פוזיציה",
+        "units": "{{n}} יחידות",
+        "weight": "{{pct}} מהתיק",
+        "invested": "הושקע",
+        "average": "מחיר ממוצע {{price}}",
+        "totalBought": "סך הכול נקנה {{value}}",
+        "result": "תוצאה",
+        "realized": "מומש {{value}}",
+        "totalReturn": "תשואה כוללת",
+        "totalReturnHint": "התוצאה ועוד החלוקות שהתקבלו, ביחס לכל הקניות",
+        "since": "מאז {{date}} · {{n}} ימים"
+      },
+      "chart": {
+        "price": "מחיר",
+        "position": "פוזיציה",
+        "average": "מחיר ממוצע",
+        "series": {
+          "close": "סגירה",
+          "buy": "קנייה",
+          "sell": "מכירה",
+          "value": "שווי",
+          "invested": "הושקע"
+        }
+      },
+      "returns": {
+        "title": "תשואת מחיר",
+        "none": "עדיין אין מספיק היסטוריית מחירים.",
+        "hint": "שינוי המחיר בלבד, ללא חלוקות.",
+        "since_first_trade": "מאז הקנייה הראשונה",
+        "ytd": "מתחילת השנה",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "סיכון (12 חודשים)",
+        "volatility": "תנודתיות (שנתית)",
+        "drawdown": "ירידה מקסימלית",
+        "high": "שיא 52 שבועות",
+        "low": "שפל 52 שבועות"
+      },
+      "dividends": {
+        "title": "חלוקות ותשואת דיבידנד",
+        "dy12m": "תשואת דיבידנד (12ח)",
+        "dyHint": "חלוקות ליחידה ב-12 החודשים האחרונים ביחס למחיר הנוכחי",
+        "perShare12m": "ליחידה (12ח)",
+        "yieldOnCost": "תשואה על העלות (12ח)",
+        "yieldOnCostHint": "חלוקות שהתקבלו ב-12 חודשים ביחס לסכום שהושקע",
+        "received12m": "התקבל (12ח)",
+        "receivedTotal": "התקבל (סה״כ)",
+        "upcoming": "צפוי",
+        "none": "לא נרשמו חלוקות לנכס זה.",
+        "byYear": "ליחידה לפי שנה",
+        "yield": "תשואה",
+        "perShare": "ליחידה",
+        "net": "נטו"
+      },
+      "fundamentals": {
+        "title": "נתונים פונדמנטליים",
+        "asOf": "עודכן {{date}}",
+        "none": "אין נתונים פונדמנטליים לנכס זה.",
+        "pending": "הנתונים יגיעו בעדכון השוק היומי הבא.",
+        "about": "אודות",
+        "source": "מקור: Yahoo Finance, מתעדכן פעם ביום.",
+        "sections": {
+          "valuation": "הערכת שווי",
+          "profitability": "רווחיות",
+          "dividends": "דיבידנדים",
+          "health": "איתנות פיננסית",
+          "fund": "קרן",
+          "market": "שוק"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "עסקאות ({{n}})",
+        "price": "מחיר",
+        "total": "סה״כ",
+        "notes": "הערות"
+      },
+      "ranges": {
+        "all": "הכול",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

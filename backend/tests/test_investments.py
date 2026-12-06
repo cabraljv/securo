@@ -549,3 +549,138 @@ async def test_detect_dividends_counts_a_synced_holdings_imported_ledger(session
     assert await income_service.detect_dividends(session, test_workspace.id) == 1
     row = (await session.execute(select(AssetIncome))).scalar_one()
     assert row.quantity == Decimal("100")
+
+
+@pytest.mark.asyncio
+async def test_api_asset_page(client, auth_headers, session, test_user, test_workspace):
+    from app.models.market_data import MarketFundamentals
+
+    today = app_today()
+    start = today - timedelta(days=399)
+    asset = _market_asset(test_user, test_workspace, ticker="PETR4.SA")
+    session.add(asset)
+    await session.flush()
+    d_buy = today - timedelta(days=200)
+    # 400 days of closes rising 10 → 13.99, one dividend in the last year and one before it
+    closes = [str(Decimal("10") + Decimal(i) / 100) for i in range(400)]
+    session.add_all(
+        [
+            _trade(asset, "buy", d_buy, "10", "12"),
+            _trade(asset, "sell", d_buy + timedelta(days=10), "4", "12.5"),
+            *_closes("PETR4.SA", start, closes),
+            MarketDividend(symbol="PETR4.SA", ex_date=today - timedelta(days=30), amount=Decimal("0.70"), currency="BRL", source="yahoo"),
+            MarketDividend(symbol="PETR4.SA", ex_date=today - timedelta(days=380), amount=Decimal("0.50"), currency="BRL", source="yahoo"),
+            AssetIncome(
+                workspace_id=test_workspace.id, asset_id=asset.id, kind="dividend", quantity=Decimal("6"),
+                amount_per_unit=Decimal("0.7"), gross_amount=Decimal("4.20"), tax_withheld=Decimal("0"),
+                amount=Decimal("4.20"), currency="BRL", ex_date=today - timedelta(days=30), pay_date=today - timedelta(days=20),
+            ),
+            MarketFundamentals(symbol="PETR4.SA", as_of=today, data={"trailingPE": 4.5, "priceToBook": 1.1, "sector": "Energy"}),
+        ]
+    )
+    await session.commit()
+
+    r = await client.get(f"/api/investments/assets/{asset.id}", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["ticker"] == "PETR4.SA" and body["symbol"] == "PETR4.SA"
+    assert body["asset_class"] == "stocks_br"
+    assert len(body["prices"]) == 400
+    assert [t["kind"] for t in body["trades"]] == ["buy", "sell"]
+    # Position: 6 units at the last close, cost 6 x 12 by average cost
+    last = body["position"][-1]
+    assert Decimal(last["value"]) == Decimal("83.94")
+    assert Decimal(last["invested"]) == Decimal("72.00")
+    assert body["position"][0]["date"] == d_buy.isoformat()
+    assert Decimal(body["total_bought"]) == Decimal("120.00")
+    assert body["first_trade_date"] == d_buy.isoformat()
+    # Returns from the stored closes
+    assert abs(body["price_returns"]["12m"] - (13.99 / (10 + 34 / 100) - 1)) < 1e-6
+    assert body["price_returns"]["since_first_trade"] > 0
+    assert body["risk"]["max_drawdown_12m"] == 0
+    assert Decimal(body["risk"]["high_52w"]) == Decimal("13.99")
+    # Dividend yield over the last 12 months only; per year with its yield
+    assert abs(body["dy_12m"] - 0.70 / 13.99) < 1e-9
+    assert [y["year"] for y in body["dividend_years"]] == sorted({(today - timedelta(days=380)).year, (today - timedelta(days=30)).year})
+    assert Decimal(body["income_received"]) == Decimal("4.20")
+    assert len(body["incomes"]) == 1
+    assert body["fundamentals"]["trailingPE"] == 4.5
+    assert body["fundamentals_as_of"] == today.isoformat()
+
+    r = await client.get(f"/api/investments/assets/{uuid.uuid4()}", headers=auth_headers)
+    assert r.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_asset_page_of_a_valued_holding(client, auth_headers, session, test_user, test_workspace):
+    today = app_today()
+    asset = Asset(
+        id=uuid.uuid4(), user_id=test_user.id, workspace_id=test_workspace.id, name="CDB BRB",
+        type="investment", currency="BRL", valuation_method="manual", source="pluggy",
+        external_metadata={"subtype": "CDB", "issuer": "BRB", "rate": "115", "rateType": "CDI"},
+        maturity_date=today + timedelta(days=400),
+    )
+    session.add(asset)
+    await session.flush()
+    session.add_all(
+        [
+            AssetValue(asset_id=asset.id, workspace_id=test_workspace.id, amount=Decimal("1000"), date=today - timedelta(days=2), source="sync"),
+            AssetValue(asset_id=asset.id, workspace_id=test_workspace.id, amount=Decimal("1001"), date=today, source="sync"),
+        ]
+    )
+    await session.commit()
+
+    r = await client.get(f"/api/investments/assets/{asset.id}", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["asset_class"] == "fixed_income"
+    assert body["symbol"] is None and body["prices"] == []
+    assert body["rate"] == "115% CDI" and body["issuer"] == "BRB"
+    assert [Decimal(p["value"]) for p in body["position"]] == [Decimal("1000.00"), Decimal("1000.00"), Decimal("1001.00")]
+    assert body["fundamentals"] is None
+
+
+@pytest.mark.asyncio
+async def test_refresh_fundamentals_once_a_day(session, monkeypatch):
+    from app.models.market_data import MarketFundamentals
+    from app.providers import market_history
+    from app.services import market_history_service
+
+    calls: list[str] = []
+
+    async def fake(symbol):
+        calls.append(symbol)
+        if symbol == "BAD":
+            raise market_history.MarketHistoryError("boom")
+        return {"trailingPE": 10.0}
+
+    monkeypatch.setattr(market_history, "yahoo_fundamentals", fake)
+    stats = await market_history_service.refresh_fundamentals(session, ["petr4.sa", "TD:ABCDEF12:2029-05-15", "BAD"])
+    assert stats == {"symbols": 1, "failed": 1}
+    assert sorted(calls) == ["BAD", "PETR4.SA"]
+    row = (await session.execute(select(MarketFundamentals))).scalar_one()
+    assert row.symbol == "PETR4.SA" and row.data == {"trailingPE": 10.0}
+
+    calls.clear()
+    await market_history_service.refresh_fundamentals(session, ["PETR4.SA"])
+    assert calls == []  # already fetched today
+
+
+def test_yahoo_fundamentals_keeps_known_fields(monkeypatch):
+    import sys
+    import types
+
+    from app.providers import market_history
+
+    class FakeTicker:
+        def __init__(self, symbol):
+            self.info = {
+                "trailingPE": 5.25, "sector": "Energy", "longBusinessSummary": "x" * 2000,
+                "somethingElse": 1, "beta": float("nan"), "isEsgPopulated": True,
+            }
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=FakeTicker))
+    data = market_history._yahoo_fundamentals_sync("PETR4.SA")
+    assert data["trailingPE"] == 5.25 and data["sector"] == "Energy"
+    assert len(data["longBusinessSummary"]) == 700
+    assert "somethingElse" not in data and "beta" not in data

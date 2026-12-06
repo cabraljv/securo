@@ -48,6 +48,7 @@ async def _refresh_market_history() -> dict:
                     symbols[symbol] = min(since, symbols.get(symbol, since))
         async with session_maker() as session, use_timezone(session, fresh=True):
             stats = await market_history_service.refresh_symbols(session, symbols)
+            stats["fundamentals"] = (await market_history_service.refresh_fundamentals(session, symbols))["symbols"]
         detected = 0
         for maker in makers:
             async with maker() as session, use_timezone(session, fresh=True):

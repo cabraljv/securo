@@ -5431,6 +5431,145 @@
       "unitPrice": "Egységár",
       "amount": "Összeg",
       "automatic": "automatikus"
+    },
+    "asset": {
+      "back": "Vissza a portfólióhoz",
+      "closed": "Lezárva",
+      "maturity": "Lejárat: {{date}}",
+      "priceDate": "Árfolyam: {{date}}",
+      "noHistory": "Ehhez az eszközhöz még nincs előzmény.",
+      "kpi": {
+        "position": "Pozíció",
+        "units": "{{n}} db",
+        "weight": "A portfólió {{pct}}-a",
+        "invested": "Befektetve",
+        "average": "Átlagár {{price}}",
+        "totalBought": "Összesen vásárolva {{value}}",
+        "result": "Eredmény",
+        "realized": "Realizált {{value}}",
+        "totalReturn": "Teljes hozam",
+        "totalReturnHint": "Eredmény plusz kapott kifizetések, az összes vásárláshoz képest",
+        "since": "{{date}} óta · {{n}} nap"
+      },
+      "chart": {
+        "price": "Árfolyam",
+        "position": "Pozíció",
+        "average": "Átlagár",
+        "series": {
+          "close": "Záró",
+          "buy": "Vétel",
+          "sell": "Eladás",
+          "value": "Érték",
+          "invested": "Befektetve"
+        }
+      },
+      "returns": {
+        "title": "Árfolyamhozam",
+        "none": "Még nincs elég árfolyam-előzmény.",
+        "hint": "Csak az árfolyamváltozás, kifizetések nélkül.",
+        "since_first_trade": "Az 1. vétel óta",
+        "ytd": "Év eleje óta",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Kockázat (12 hónap)",
+        "volatility": "Volatilitás (éves)",
+        "drawdown": "Max. visszaesés",
+        "high": "52 hetes csúcs",
+        "low": "52 hetes mélypont"
+      },
+      "dividends": {
+        "title": "Kifizetések és osztalékhozam",
+        "dy12m": "Osztalékhozam (12h)",
+        "dyHint": "Egységenkénti kifizetések 12 hónapra a jelenlegi árfolyamhoz",
+        "perShare12m": "Egységenként (12h)",
+        "yieldOnCost": "Bekerülési hozam (12h)",
+        "yieldOnCostHint": "12 hónap kifizetései a befektetett összeghez",
+        "received12m": "Kapott (12h)",
+        "receivedTotal": "Kapott (összes)",
+        "upcoming": "Várható",
+        "none": "Ehhez az eszközhöz nincs rögzített kifizetés.",
+        "byYear": "Egységenként évente",
+        "yield": "Hozam",
+        "perShare": "Egységenként",
+        "net": "Nettó"
+      },
+      "fundamentals": {
+        "title": "Mutatók",
+        "asOf": "Frissítve: {{date}}",
+        "none": "Ehhez az eszközhöz nincsenek mutatók.",
+        "pending": "A mutatók a következő napi piaci frissítéssel érkeznek.",
+        "about": "Névjegy",
+        "source": "Forrás: Yahoo Finance, naponta egyszer frissítve.",
+        "sections": {
+          "valuation": "Értékeltség",
+          "profitability": "Jövedelmezőség",
+          "dividends": "Osztalékok",
+          "health": "Pénzügyi helyzet",
+          "fund": "Alap",
+          "market": "Piac"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Ügyletek ({{n}})",
+        "price": "Ár",
+        "total": "Összesen",
+        "notes": "Megjegyzések"
+      },
+      "ranges": {
+        "all": "Mind",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

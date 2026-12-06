@@ -27,3 +27,7 @@ The Investments tab shows wealth evolution (invested against market value), retu
 ## Enforced by
 
 `backend/tests/test_investments.py`: quotas don't move with a deposit, proventos count as return, synced holdings get a symbol and daily values, dividends are detected once and a dismissed one stays dismissed, the routes answer per workspace and a viewer cannot write. `backend/tests/test_workspace_boundary_schema.py` lists the three global tables. `backend/tests/test_schema_matches_migrations_postgres.py` checks migration `h002`. `frontend/src/pages/investments.test.tsx` and `frontend/src/lib/investments.test.ts` cover the page.
+
+## Addendum: asset page (2026-12-06)
+
+Each holding has a page (`/investments/assets/:id`, `GET /api/investments/assets/{id}`) with its price history, buys and sells, returns, volatility and drawdown, proventos, dividend yield and Yahoo's fundamentals. Fundamentals are stored per symbol in the global `market_fundamentals` table by the daily market-history job (one row per symbol, replaced once a day), so the page, like the rest of the tab, only reads stored data.

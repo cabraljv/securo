@@ -5431,6 +5431,145 @@
       "unitPrice": "इकाई मूल्य",
       "amount": "राशि",
       "automatic": "स्वचालित"
+    },
+    "asset": {
+      "back": "पोर्टफोलियो पर लौटें",
+      "closed": "बंद",
+      "maturity": "परिपक्वता {{date}}",
+      "priceDate": "{{date}} का भाव",
+      "noHistory": "इस एसेट का अभी कोई इतिहास नहीं है।",
+      "kpi": {
+        "position": "पोज़िशन",
+        "units": "{{n}} यूनिट",
+        "weight": "पोर्टफोलियो का {{pct}}",
+        "invested": "निवेश",
+        "average": "औसत कीमत {{price}}",
+        "totalBought": "कुल खरीद {{value}}",
+        "result": "परिणाम",
+        "realized": "प्राप्त {{value}}",
+        "totalReturn": "कुल रिटर्न",
+        "totalReturnHint": "परिणाम और प्राप्त भुगतान, कुल खरीद के मुकाबले",
+        "since": "{{date}} से · {{n}} दिन"
+      },
+      "chart": {
+        "price": "भाव",
+        "position": "पोज़िशन",
+        "average": "औसत कीमत",
+        "series": {
+          "close": "क्लोज़",
+          "buy": "खरीद",
+          "sell": "बिक्री",
+          "value": "मूल्य",
+          "invested": "निवेश"
+        }
+      },
+      "returns": {
+        "title": "भाव रिटर्न",
+        "none": "अभी पर्याप्त भाव इतिहास नहीं है।",
+        "hint": "केवल भाव में बदलाव, भुगतान के बिना।",
+        "since_first_trade": "पहली खरीद से",
+        "ytd": "इस वर्ष",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "जोखिम (12 महीने)",
+        "volatility": "अस्थिरता (वार्षिक)",
+        "drawdown": "अधिकतम गिरावट",
+        "high": "52 सप्ताह उच्च",
+        "low": "52 सप्ताह निम्न"
+      },
+      "dividends": {
+        "title": "भुगतान और डिविडेंड यील्ड",
+        "dy12m": "DY (12m)",
+        "dyHint": "पिछले 12 महीनों का प्रति यूनिट भुगतान, मौजूदा भाव पर",
+        "perShare12m": "प्रति यूनिट (12m)",
+        "yieldOnCost": "लागत पर यील्ड (12m)",
+        "yieldOnCostHint": "12 महीनों में मिले भुगतान, निवेश राशि पर",
+        "received12m": "प्राप्त (12m)",
+        "receivedTotal": "प्राप्त (कुल)",
+        "upcoming": "आगामी",
+        "none": "इस एसेट के लिए कोई भुगतान दर्ज नहीं है।",
+        "byYear": "प्रति यूनिट प्रति वर्ष",
+        "yield": "यील्ड",
+        "perShare": "प्रति यूनिट",
+        "net": "शुद्ध"
+      },
+      "fundamentals": {
+        "title": "फंडामेंटल्स",
+        "asOf": "{{date}} को अपडेट",
+        "none": "इस एसेट के लिए फंडामेंटल्स उपलब्ध नहीं हैं।",
+        "pending": "फंडामेंटल्स अगले दैनिक मार्केट अपडेट के साथ आएंगे।",
+        "about": "परिचय",
+        "source": "स्रोत: Yahoo Finance, दिन में एक बार अपडेट।",
+        "sections": {
+          "valuation": "मूल्यांकन",
+          "profitability": "लाभप्रदता",
+          "dividends": "डिविडेंड",
+          "health": "वित्तीय स्थिति",
+          "fund": "फंड",
+          "market": "बाज़ार"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "लेनदेन ({{n}})",
+        "price": "कीमत",
+        "total": "कुल",
+        "notes": "नोट्स"
+      },
+      "ranges": {
+        "all": "सभी",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

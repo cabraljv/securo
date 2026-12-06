@@ -5433,6 +5433,145 @@
       "unitPrice": "Stukprijs",
       "amount": "Bedrag",
       "automatic": "automatisch"
+    },
+    "asset": {
+      "back": "Terug naar portefeuille",
+      "closed": "Gesloten",
+      "maturity": "Vervalt op {{date}}",
+      "priceDate": "Koers op {{date}}",
+      "noHistory": "Nog geen historie voor deze positie.",
+      "kpi": {
+        "position": "Positie",
+        "units": "{{n}} stuks",
+        "weight": "{{pct}} van de portefeuille",
+        "invested": "Belegd",
+        "average": "Gemiddelde prijs {{price}}",
+        "totalBought": "Totaal gekocht {{value}}",
+        "result": "Resultaat",
+        "realized": "Gerealiseerd {{value}}",
+        "totalReturn": "Totaalrendement",
+        "totalReturnHint": "Resultaat plus ontvangen uitkeringen, ten opzichte van alles wat gekocht is",
+        "since": "Sinds {{date}} · {{n}} d"
+      },
+      "chart": {
+        "price": "Koers",
+        "position": "Positie",
+        "average": "Gemiddelde prijs",
+        "series": {
+          "close": "Slot",
+          "buy": "Koop",
+          "sell": "Verkoop",
+          "value": "Waarde",
+          "invested": "Belegd"
+        }
+      },
+      "returns": {
+        "title": "Koersrendement",
+        "none": "Nog niet genoeg koershistorie.",
+        "hint": "Alleen de koersverandering, zonder uitkeringen.",
+        "since_first_trade": "Sinds 1e aankoop",
+        "ytd": "Dit jaar",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Risico (12 maanden)",
+        "volatility": "Volatiliteit (op jaarbasis)",
+        "drawdown": "Max. daling",
+        "high": "52-weekshoog",
+        "low": "52-weekslaag"
+      },
+      "dividends": {
+        "title": "Uitkeringen en dividendrendement",
+        "dy12m": "Div.-rendement (12m)",
+        "dyHint": "Uitkeringen per stuk in de laatste 12 maanden t.o.v. de huidige koers",
+        "perShare12m": "Per stuk (12m)",
+        "yieldOnCost": "Rendement op kostprijs (12m)",
+        "yieldOnCostHint": "In 12 maanden ontvangen uitkeringen t.o.v. het belegde bedrag",
+        "received12m": "Ontvangen (12m)",
+        "receivedTotal": "Ontvangen (totaal)",
+        "upcoming": "Verwacht",
+        "none": "Geen uitkeringen geregistreerd voor deze positie.",
+        "byYear": "Per stuk per jaar",
+        "yield": "Rendement",
+        "perShare": "Per stuk",
+        "net": "Netto"
+      },
+      "fundamentals": {
+        "title": "Fundamentals",
+        "asOf": "Bijgewerkt op {{date}}",
+        "none": "Geen fundamentals beschikbaar voor deze positie.",
+        "pending": "Fundamentals komen met de volgende dagelijkse marktupdate.",
+        "about": "Over",
+        "source": "Bron: Yahoo Finance, eenmaal per dag bijgewerkt.",
+        "sections": {
+          "valuation": "Waardering",
+          "profitability": "Winstgevendheid",
+          "dividends": "Dividenden",
+          "health": "Financiële gezondheid",
+          "fund": "Fonds",
+          "market": "Markt"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Transacties ({{n}})",
+        "price": "Prijs",
+        "total": "Totaal",
+        "notes": "Notities"
+      },
+      "ranges": {
+        "all": "Alles",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

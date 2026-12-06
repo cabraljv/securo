@@ -5431,6 +5431,145 @@
       "unitPrice": "单价",
       "amount": "金额",
       "automatic": "自动"
+    },
+    "asset": {
+      "back": "返回持仓",
+      "closed": "已清仓",
+      "maturity": "{{date}} 到期",
+      "priceDate": "{{date}} 价格",
+      "noHistory": "该资产暂无历史数据。",
+      "kpi": {
+        "position": "持仓",
+        "units": "{{n}} 份",
+        "weight": "占组合 {{pct}}",
+        "invested": "投入",
+        "average": "均价 {{price}}",
+        "totalBought": "累计买入 {{value}}",
+        "result": "收益",
+        "realized": "已实现 {{value}}",
+        "totalReturn": "总回报",
+        "totalReturnHint": "收益加已收分红，相对于全部买入金额",
+        "since": "自 {{date}} · {{n}} 天"
+      },
+      "chart": {
+        "price": "价格",
+        "position": "持仓",
+        "average": "均价",
+        "series": {
+          "close": "收盘",
+          "buy": "买入",
+          "sell": "卖出",
+          "value": "市值",
+          "invested": "投入"
+        }
+      },
+      "returns": {
+        "title": "价格回报",
+        "none": "价格历史数据尚不足。",
+        "hint": "仅价格变动，不含分红。",
+        "since_first_trade": "自首次买入",
+        "ytd": "年初至今",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "风险（12 个月）",
+        "volatility": "波动率（年化）",
+        "drawdown": "最大回撤",
+        "high": "52 周最高",
+        "low": "52 周最低"
+      },
+      "dividends": {
+        "title": "分红与股息率",
+        "dy12m": "股息率（12 个月）",
+        "dyHint": "近 12 个月每份分红 ÷ 当前价格",
+        "perShare12m": "每份（12 个月）",
+        "yieldOnCost": "成本收益率（12 个月）",
+        "yieldOnCostHint": "12 个月已收分红 ÷ 投入金额",
+        "received12m": "已收（12 个月）",
+        "receivedTotal": "已收（累计）",
+        "upcoming": "待发",
+        "none": "该资产暂无分红记录。",
+        "byYear": "每年每份",
+        "yield": "收益率",
+        "perShare": "每份",
+        "net": "净额"
+      },
+      "fundamentals": {
+        "title": "基本面",
+        "asOf": "更新于 {{date}}",
+        "none": "该资产暂无基本面数据。",
+        "pending": "基本面数据将在下一次每日行情更新时获取。",
+        "about": "简介",
+        "source": "来源：Yahoo Finance，每日更新一次。",
+        "sections": {
+          "valuation": "估值",
+          "profitability": "盈利能力",
+          "dividends": "分红",
+          "health": "财务健康",
+          "fund": "基金",
+          "market": "市场"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "交易（{{n}}）",
+        "price": "价格",
+        "total": "合计",
+        "notes": "备注"
+      },
+      "ranges": {
+        "all": "全部",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

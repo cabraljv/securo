@@ -5431,6 +5431,145 @@
       "unitPrice": "単価",
       "amount": "金額",
       "automatic": "自動"
+    },
+    "asset": {
+      "back": "保有一覧に戻る",
+      "closed": "決済済み",
+      "maturity": "満期 {{date}}",
+      "priceDate": "{{date}} の価格",
+      "noHistory": "この銘柄の履歴はまだありません。",
+      "kpi": {
+        "position": "ポジション",
+        "units": "{{n}} 口",
+        "weight": "ポートフォリオの {{pct}}",
+        "invested": "投資額",
+        "average": "平均取得単価 {{price}}",
+        "totalBought": "累計購入額 {{value}}",
+        "result": "損益",
+        "realized": "実現損益 {{value}}",
+        "totalReturn": "トータルリターン",
+        "totalReturnHint": "損益と受取分配金の合計を、購入総額に対して",
+        "since": "{{date}} から · {{n}} 日"
+      },
+      "chart": {
+        "price": "価格",
+        "position": "ポジション",
+        "average": "平均取得単価",
+        "series": {
+          "close": "終値",
+          "buy": "買い",
+          "sell": "売り",
+          "value": "評価額",
+          "invested": "投資額"
+        }
+      },
+      "returns": {
+        "title": "価格リターン",
+        "none": "価格履歴がまだ不足しています。",
+        "hint": "価格の変化のみ（分配金を除く）。",
+        "since_first_trade": "初回購入から",
+        "ytd": "年初来",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "リスク（12か月）",
+        "volatility": "ボラティリティ（年率）",
+        "drawdown": "最大ドローダウン",
+        "high": "52週高値",
+        "low": "52週安値"
+      },
+      "dividends": {
+        "title": "分配金と配当利回り",
+        "dy12m": "配当利回り（12か月）",
+        "dyHint": "直近12か月の1口あたり分配金 ÷ 現在価格",
+        "perShare12m": "1口あたり（12か月）",
+        "yieldOnCost": "取得利回り（12か月）",
+        "yieldOnCostHint": "12か月の受取分配金 ÷ 投資額",
+        "received12m": "受取（12か月）",
+        "receivedTotal": "受取（累計）",
+        "upcoming": "予定",
+        "none": "この銘柄の分配金は記録されていません。",
+        "byYear": "年別1口あたり",
+        "yield": "利回り",
+        "perShare": "1口あたり",
+        "net": "手取り"
+      },
+      "fundamentals": {
+        "title": "ファンダメンタルズ",
+        "asOf": "{{date}} 更新",
+        "none": "この銘柄のファンダメンタルズはありません。",
+        "pending": "ファンダメンタルズは次回の日次マーケット更新で取得されます。",
+        "about": "概要",
+        "source": "出典：Yahoo Finance（1日1回更新）",
+        "sections": {
+          "valuation": "バリュエーション",
+          "profitability": "収益性",
+          "dividends": "配当",
+          "health": "財務健全性",
+          "fund": "ファンド",
+          "market": "マーケット"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "取引（{{n}}）",
+        "price": "価格",
+        "total": "合計",
+        "notes": "メモ"
+      },
+      "ranges": {
+        "all": "すべて",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }

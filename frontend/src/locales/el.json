@@ -5431,6 +5431,145 @@
       "unitPrice": "Τιμή μονάδας",
       "amount": "Ποσό",
       "automatic": "αυτόματο"
+    },
+    "asset": {
+      "back": "Πίσω στο χαρτοφυλάκιο",
+      "closed": "Κλειστή",
+      "maturity": "Λήξη {{date}}",
+      "priceDate": "Τιμή στις {{date}}",
+      "noHistory": "Δεν υπάρχει ακόμη ιστορικό για αυτό το στοιχείο.",
+      "kpi": {
+        "position": "Θέση",
+        "units": "{{n}} μονάδες",
+        "weight": "{{pct}} του χαρτοφυλακίου",
+        "invested": "Επενδυμένα",
+        "average": "Μέση τιμή {{price}}",
+        "totalBought": "Σύνολο αγορών {{value}}",
+        "result": "Αποτέλεσμα",
+        "realized": "Πραγματοποιημένο {{value}}",
+        "totalReturn": "Συνολική απόδοση",
+        "totalReturnHint": "Αποτέλεσμα συν τις διανομές που εισπράχθηκαν, επί όλων των αγορών",
+        "since": "Από {{date}} · {{n}} ημ."
+      },
+      "chart": {
+        "price": "Τιμή",
+        "position": "Θέση",
+        "average": "Μέση τιμή",
+        "series": {
+          "close": "Κλείσιμο",
+          "buy": "Αγορά",
+          "sell": "Πώληση",
+          "value": "Αξία",
+          "invested": "Επενδυμένα"
+        }
+      },
+      "returns": {
+        "title": "Απόδοση τιμής",
+        "none": "Δεν υπάρχει ακόμη αρκετό ιστορικό τιμών.",
+        "hint": "Μόνο η μεταβολή της τιμής, χωρίς διανομές.",
+        "since_first_trade": "Από την 1η αγορά",
+        "ytd": "Από αρχή έτους",
+        "1m": "1M",
+        "3m": "3M",
+        "6m": "6M",
+        "12m": "12M"
+      },
+      "risk": {
+        "title": "Κίνδυνος (12 μήνες)",
+        "volatility": "Μεταβλητότητα (ετήσια)",
+        "drawdown": "Μέγιστη πτώση",
+        "high": "Υψηλό 52 εβδ.",
+        "low": "Χαμηλό 52 εβδ."
+      },
+      "dividends": {
+        "title": "Διανομές και μερισματική απόδοση",
+        "dy12m": "Μερ. απόδοση (12μ)",
+        "dyHint": "Διανομές ανά μονάδα 12 μηνών επί της τρέχουσας τιμής",
+        "perShare12m": "Ανά μονάδα (12μ)",
+        "yieldOnCost": "Απόδοση επί κόστους (12μ)",
+        "yieldOnCostHint": "Διανομές 12 μηνών επί του επενδυμένου ποσού",
+        "received12m": "Εισπράχθηκαν (12μ)",
+        "receivedTotal": "Εισπράχθηκαν (σύνολο)",
+        "upcoming": "Επερχόμενες",
+        "none": "Δεν έχουν καταγραφεί διανομές για αυτό το στοιχείο.",
+        "byYear": "Ανά μονάδα ανά έτος",
+        "yield": "Απόδοση",
+        "perShare": "Ανά μονάδα",
+        "net": "Καθαρό"
+      },
+      "fundamentals": {
+        "title": "Θεμελιώδη",
+        "asOf": "Ενημέρωση {{date}}",
+        "none": "Δεν υπάρχουν θεμελιώδη για αυτό το στοιχείο.",
+        "pending": "Τα θεμελιώδη έρχονται με την επόμενη ημερήσια ενημέρωση αγοράς.",
+        "about": "Σχετικά",
+        "source": "Πηγή: Yahoo Finance, ενημερώνεται μία φορά την ημέρα.",
+        "sections": {
+          "valuation": "Αποτίμηση",
+          "profitability": "Κερδοφορία",
+          "dividends": "Μερίσματα",
+          "health": "Οικονομική υγεία",
+          "fund": "Αμοιβαίο",
+          "market": "Αγορά"
+        },
+        "fields": {
+          "trailingPE": "P/E",
+          "forwardPE": "Forward P/E",
+          "priceToBook": "P/B",
+          "priceToSalesTrailing12Months": "P/S",
+          "enterpriseToEbitda": "EV/EBITDA",
+          "bookValue": "Book value per share",
+          "trailingEps": "EPS",
+          "forwardEps": "Forward EPS",
+          "returnOnEquity": "ROE",
+          "returnOnAssets": "ROA",
+          "grossMargins": "Gross margin",
+          "operatingMargins": "Operating margin",
+          "ebitdaMargins": "EBITDA margin",
+          "profitMargins": "Net margin",
+          "revenueGrowth": "Revenue growth",
+          "earningsGrowth": "Earnings growth",
+          "trailingAnnualDividendYield": "Dividend yield (12m)",
+          "fiveYearAvgDividendYield": "Dividend yield (5y avg)",
+          "trailingAnnualDividendRate": "Dividends per share (12m)",
+          "payoutRatio": "Payout",
+          "debtToEquity": "Debt / equity",
+          "currentRatio": "Current ratio",
+          "totalRevenue": "Revenue",
+          "netIncomeToCommon": "Net income",
+          "netExpenseRatio": "Expense ratio",
+          "totalAssets": "Net assets",
+          "ytdReturn": "Return YTD",
+          "threeYearAverageReturn": "Return (3y avg)",
+          "fiveYearAverageReturn": "Return (5y avg)",
+          "marketCap": "Market cap",
+          "enterpriseValue": "Enterprise value",
+          "beta": "Beta",
+          "beta3Year": "Beta (3y)",
+          "fiftyTwoWeekHigh": "52-week high",
+          "fiftyTwoWeekLow": "52-week low",
+          "fiftyDayAverage": "50-day average",
+          "twoHundredDayAverage": "200-day average",
+          "averageVolume": "Average volume",
+          "sharesOutstanding": "Shares outstanding",
+          "circulatingSupply": "Circulating supply",
+          "maxSupply": "Max supply",
+          "volume24Hr": "Volume (24h)"
+        }
+      },
+      "trades": {
+        "title": "Συναλλαγές ({{n}})",
+        "price": "Τιμή",
+        "total": "Σύνολο",
+        "notes": "Σημειώσεις"
+      },
+      "ranges": {
+        "all": "Όλα",
+        "6m": "6M",
+        "1y": "1Y",
+        "2y": "2Y",
+        "5y": "5Y"
+      }
     }
   }
 }
