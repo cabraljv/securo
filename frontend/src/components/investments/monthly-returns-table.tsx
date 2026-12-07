@@ -29,14 +29,16 @@ export function MonthlyReturnsTable({ query, locale }: Props) {
   )
   const pct = (v: number | null) => (v == null ? '—' : formatPct(v, locale).replace('%', ''))
   return (
-    <div className="bg-card rounded-xl border border-border p-4">
+    <div className="bg-card min-w-0 rounded-xl border border-border p-4">
       <h2 className="mb-3 text-sm font-semibold text-foreground">{t('investments.monthly.title')}</h2>
       {isPending ? (
         <Skeleton className="h-32 w-full" />
       ) : !data || data.years.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t('investments.empty')}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          className="-mx-4 overflow-x-auto px-4 [background:linear-gradient(to_right,var(--card)_30%,transparent)_left_center/2rem_100%_no-repeat_local,linear-gradient(to_left,var(--card)_30%,transparent)_right_center/2rem_100%_no-repeat_local,radial-gradient(farthest-side_at_0_50%,rgb(0_0_0/0.28),transparent)_left_center/0.6rem_100%_no-repeat_scroll,radial-gradient(farthest-side_at_100%_50%,rgb(0_0_0/0.28),transparent)_right_center/0.6rem_100%_no-repeat_scroll]"
+        >
           <table className="w-full min-w-[760px] text-xs tabular-nums">
             <thead>
               <tr className="text-muted-foreground">

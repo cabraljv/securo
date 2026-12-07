@@ -88,7 +88,7 @@ export default function InvestmentsPage() {
   const showUsdWarning = currency === 'USD' && summary && summary.as_of !== null && !summary.available_currencies.includes('USD')
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="me-3 text-2xl font-semibold tracking-tight text-foreground">{t('investments.title')}</h1>
         <div className="flex rounded-lg bg-muted p-0.5">
@@ -185,7 +185,9 @@ export default function InvestmentsPage() {
             onIndicesChange={(codes: InvestmentIndexCode[]) => setParam('indices', codes.join(','))}
             locale={locale}
           />
-          <div className="grid gap-4 xl:grid-cols-[1fr_minmax(0,1.6fr)]">
+          {/* minmax(0,…) on every track: a bare `1fr`/implicit auto track grows to the
+              table's min-width and stretches the whole page on mobile */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
             <AllocationDonut query={query} fmt={fmt} locale={locale} />
             <MonthlyReturnsTable query={query} locale={locale} />
           </div>
