@@ -103,6 +103,40 @@ async def test_list_assets_carries_cost_basis_and_wallet_name(
     assert round(item["gain_loss"], 2) == 270.00
 
 
+async def test_list_assets_leaves_out_closed_holdings_by_default(
+    session: AsyncSession, ctx: CallContext, test_user: User, test_workspace
+):
+    """A redeemed CDB keeps its last balance: listed with the open ones it
+    would count money that already left, as the Investimentos page does not."""
+    today = app_today()
+    for name, sell in (
+        ("CDB aberto", None),
+        ("CDB resgatado", today),
+        ("CDB vende amanha", date.fromordinal(today.toordinal() + 1)),
+    ):
+        session.add(Asset(
+            id=uuid.uuid4(), user_id=test_user.id, workspace_id=test_workspace.id,
+            name=name, type="investment", currency="BRL", sell_date=sell,
+        ))
+    await session.commit()
+
+    r = await REGISTRY["list_assets"].handler(session=session, ctx=ctx)
+    names = {i["name"] for i in r["items"]}
+    assert names == {"CDB aberto", "CDB vende amanha"}
+    assert r["total"] == 2
+
+    r = await REGISTRY["list_assets"].handler(session=session, ctx=ctx, include_sold=True)
+    by_name = {i["name"]: i for i in r["items"]}
+    assert set(by_name) == {"CDB aberto", "CDB resgatado", "CDB vende amanha"}
+    assert by_name["CDB resgatado"]["sell_date"] == today.isoformat()
+    assert by_name["CDB aberto"]["sell_date"] is None
+
+
+async def test_list_assets_declares_include_sold():
+    props = REGISTRY["list_assets"].parameters["properties"]
+    assert props["include_sold"] == {"type": "boolean", "default": False}
+
+
 async def test_list_assets_without_a_ledger_reports_zero_transactions(
     session: AsyncSession, ctx: CallContext, holding: Asset
 ):

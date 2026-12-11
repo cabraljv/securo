@@ -6,11 +6,13 @@ first-class tools keeps the agent from falling back to text search.
 """
 from __future__ import annotations
 
-from typing import Any
+from datetime import date
+from typing import Any, Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.app_clock import app_today
 from app.models.asset_group import AssetGroup
 from app.models.user import User
 from app.services import (
@@ -96,6 +98,15 @@ async def list_recurring_transactions(
     return {"items": items, "total": len(items)}
 
 
+def _sell_date(row: Any) -> Optional[date]:
+    value = getattr(row, "sell_date", None)
+    if value is None and isinstance(row, dict):
+        value = row.get("sell_date")
+    if isinstance(value, str):
+        value = date.fromisoformat(value)
+    return value
+
+
 @tool(
     name="list_assets",
     description=(
@@ -113,6 +124,11 @@ async def list_recurring_transactions(
         "holding itself, and `realized_gain` reads 0 once a ledger has been "
         "emptied. `current_value` and the cost fields are in the holding's "
         "own `currency`. "
+        "Closed holdings (a `sell_date` on or before today: sold, or redeemed "
+        "at the bank, which Open Finance reports as a total withdrawal) are "
+        "left out by default, as on the Investimentos page, since their "
+        "`current_value` is only the last value seen before they closed; pass "
+        "`include_sold` to list them too, each with its `sell_date`. "
         "For totals across holdings use `current_value_primary` and "
         "`gain_loss_primary`, already converted to the user's "
         "`primary_currency` (returned alongside the items). They are null "
@@ -124,16 +140,28 @@ async def list_recurring_transactions(
         "type": "object",
         "properties": {
             "include_archived": {"type": "boolean", "default": False},
+            "include_sold": {"type": "boolean", "default": False},
         },
         "additionalProperties": False,
     },
     tags=["read", "assets"],
 )
 async def list_assets(
-    *, session: AsyncSession, ctx: CallContext, include_archived: bool = False
+    *,
+    session: AsyncSession,
+    ctx: CallContext,
+    include_archived: bool = False,
+    include_sold: bool = False,
 ) -> dict[str, Any]:
     ws_id = await resolve_workspace_id(session, ctx)
     rows = await asset_service.get_assets(session, ws_id, include_archived=include_archived)
+    if not include_sold:
+        # A closed holding keeps the last value seen before it closed: summed
+        # with the open ones it counts money that already left (a redeemed CDB
+        # stays at its old balance forever). The Investimentos page drops it
+        # from its sell date on; so does this list.
+        today = app_today()
+        rows = [r for r in rows if not (_sell_date(r) and _sell_date(r) <= today)]
     group_names = await _group_names(session, ws_id)
     user = await session.get(User, ctx.user_id)
     primary_currency = user.primary_currency if user else None
@@ -168,6 +196,7 @@ async def list_assets(
             "realized_gain": num(d.get("realized_gain")),
             "transaction_count": int(d.get("transaction_count") or 0),
             "is_archived": bool(d.get("is_archived", False)),
+            "sell_date": d.get("sell_date"),
         })
     return {"items": items, "total": len(items), "primary_currency": primary_currency}
 
